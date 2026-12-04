@@ -26,7 +26,7 @@ Converting between them happens only in `packages/shared/src/time`. Nothing else
 5. A week is identified by `isoYear` and `isoWeek`, never by calendar year. 29 December can be in week 1 of the next year.
 6. Durations come from subtracting UTC instants. That is why a day with the clock change is right without special code.
 7. Instants are recorded to the whole minute (seconds dropped). Every duration is then a whole number of minutes, and the shown start and end times add up to the shown duration. A timer, break or work day that stops in the same minute it started would have zero length, so it is deleted instead of saved, in the same transaction.
-8. Durations are shown as `H:MM h` (`8:57 h`, `-1:15 h`), never as decimals. Use `formatDuration` from `packages/shared`.
+8. Durations are shown as hours and minutes, never as decimals. `formatDuration` from `packages/shared` returns `H:MM` (`8:57`, `-1:15`), which is also the CSV format. The UI adds " h" where it shows a unit (`8:57 h`).
 9. Code that needs "now" gets it as a parameter or from the injected clock. Pure functions never read the clock.
 
 ## Net time and totals
