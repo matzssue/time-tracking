@@ -1,0 +1,7 @@
+$wide-min-width: 768px;
+
+@mixin wide {
+  @media (min-width: $wide-min-width) {
+    @content;
+  }
+}

@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - packages/*
+allowBuilds:
+  "@parcel/watcher": false
+  esbuild: true
+overrides:
+  "@types/node": ^24.19.4
