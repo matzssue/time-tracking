@@ -13,7 +13,7 @@ Most bugs in time tracking come from time zones. These rules keep them out.
 | --- | --- | --- | --- |
 | Instant | a moment, for example "clocked in" | `Temporal.Instant` | `timestamp with time zone`, UTC |
 | Local date | a calendar day in Berlin | `Temporal.PlainDate` | `date` |
-| ISO week | Monday to Sunday, numbered by ISO 8601 | `{ isoYear, isoWeek }` | two `integer` columns |
+| ISO week | Monday to Sunday, numbered by ISO 8601 | `{ isoYear, isoWeek }` | two `smallint` columns |
 
 Converting between them happens only in `packages/shared/src/time`. Nothing else imports the date library or does date math.
 
@@ -22,7 +22,7 @@ Converting between them happens only in `packages/shared/src/time`. Nothing else
 1. Store every instant in UTC.
 2. The company time zone is the constant `COMPANY_TIME_ZONE = "Europe/Berlin"`. The server's and the browser's time zones never matter.
 3. A day starts at 00:00 Berlin time. Its UTC start and end come from converting the local date in `Europe/Berlin`. Never add 24 hours to get the next day.
-4. An entry belongs to the local date of its start, even if it ends after midnight.
+4. A work day and everything in it belong to the Berlin date of its clock-in. An entry that crosses midnight belongs to the day it starts on. An entry that starts after midnight inside a night shift belongs to its work day's date (O-24). Breaks and entries are loaded by `work_day_id`, never by their own times. Work days are selected by a `clocked_in_at` range from `packages/shared/src/time`.
 5. A week is identified by `isoYear` and `isoWeek`, never by calendar year. 29 December can be in week 1 of the next year.
 6. Durations come from subtracting UTC instants. That is why a day with the clock change is right without special code.
 7. Instants are recorded to the whole minute (seconds dropped). Every duration is then a whole number of minutes, and the shown start and end times add up to the shown duration. A timer, break or work day that stops in the same minute it started would have zero length, so it is deleted instead of saved, in the same transaction.
@@ -68,6 +68,7 @@ Use the Temporal API through `temporal-polyfill`. It has separate types for inst
 | fall back | 2026-10-25 runs from 2026-10-24T22:00Z to 2026-10-25T23:00Z: 25 hours. 02:00 to 03:00 local happens twice. |
 | night shift over the clock change | clock in 2026-10-24 22:00 local, clock out 2026-10-25 06:00 local = 9:00 h, belongs to 2026-10-24 |
 | entry across midnight | 22:00 to 02:00 local belongs to the start day and lasts 4:00 h |
+| entry after midnight inside a night shift | work day Sunday 2026-11-01 22:00 to Monday 2026-11-02 06:00 Berlin, entry 01:00 to 05:00 on Monday: everything counts on 2026-11-01, in ISO week 2026-W44. Monday 2026-11-02 itself is 2026-W45. |
 | ISO week across the year | 2025-12-29 (Monday) is 2026-W01. 2026-W53 runs from 2026-12-28 to 2027-01-03. 2027-01-04 is 2027-W01. |
 | work model change mid-week | 40 h Mon-Fri until Wednesday, 20 h Mon-Wed from Thursday: Mon-Wed 8:00 each, Thu-Fri 0:00, week target 24:00 h |
 | uneven daily target | 20 h over 3 days = 400 minutes = 6:40 h per day |
