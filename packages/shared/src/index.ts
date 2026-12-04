@@ -21,8 +21,8 @@ export {
 export { dayBreakdown, netMinutes, type DayBreakdown, type WorkDayTimes } from "./time/net-time";
 export { dailyTargetMinutes, weeklyTargetMinutes, type WorkModel } from "./time/targets";
 export { overtimeBalanceMinutes } from "./time/overtime";
-export { monthBounds } from "./time/months";
-export { formatDayLabel, formatDuration, formatLocalTime } from "./time/format";
+export { monthBounds, previousMonthOf } from "./time/months";
+export { formatDayLabel, formatDuration, formatLocalTime, parseDuration } from "./time/format";
 export {
   auditLogQuerySchema,
   auditLogRecordSchema,

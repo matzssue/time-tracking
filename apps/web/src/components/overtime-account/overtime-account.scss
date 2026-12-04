@@ -1,0 +1,162 @@
+@use "../../styles/breakpoints";
+
+.overtime-account {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.overtime-account__balance {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+}
+
+.overtime-account__balance-label {
+  font-weight: 600;
+}
+
+.overtime-account__balance-value {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+}
+
+.overtime-account__empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.overtime-account__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.overtime-account__caption {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  text-align: left;
+}
+
+.overtime-account__head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+
+  @include breakpoints.wide {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    color: var(--color-text-muted);
+    text-align: left;
+  }
+}
+
+.overtime-account__body {
+  display: block;
+
+  @include breakpoints.wide {
+    display: table-row-group;
+  }
+}
+
+.overtime-account__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-border);
+
+  @include breakpoints.wide {
+    display: table-row;
+  }
+}
+
+.overtime-account__week {
+  grid-column: 1;
+  font-weight: inherit;
+  text-align: left;
+
+  @include breakpoints.wide {
+    padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  }
+}
+
+.overtime-account__link {
+  display: flex;
+  align-items: center;
+  min-height: var(--space-7);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.overtime-account__dates {
+  color: var(--color-text-muted);
+}
+
+.overtime-account__number {
+  text-align: right;
+
+  @include breakpoints.wide {
+    padding: var(--space-2) 0 var(--space-2) var(--space-3);
+  }
+}
+
+.overtime-account__detail {
+  grid-column: 1;
+  color: var(--color-text-muted);
+  text-align: left;
+
+  @include breakpoints.wide {
+    color: inherit;
+    text-align: right;
+  }
+}
+
+.overtime-account__detail-label {
+  @include breakpoints.wide {
+    display: none;
+  }
+}
+
+.overtime-account__difference {
+  grid-row: 1 / span 3;
+  grid-column: 2;
+  align-self: center;
+  font-weight: 700;
+}
+
+.overtime-account__corrections {
+  display: flex;
+  flex-direction: column;
+}
+
+.overtime-account__correction-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.overtime-account__correction {
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.overtime-account__correction-line {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.overtime-account__reason {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+}

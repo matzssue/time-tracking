@@ -1,0 +1,10 @@
+.team-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.team-screen__title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}

@@ -1,0 +1,101 @@
+import type { IsoWeek, TimesheetWeek, User } from "@time-tracking/shared";
+import { useCallback, type ReactElement } from "react";
+import { fetchTeam } from "../../api/team";
+import { fetchWeek } from "../../api/timesheets";
+import { ErrorPanel } from "../../components/error-panel/error-panel";
+import { Skeleton } from "../../components/skeleton/skeleton";
+import { StatusBadge } from "../../components/status-badge/status-badge";
+import { useRemoteData } from "../../hooks/use-remote-data";
+import { teamWeekHash, type TeamMemberWeek } from "../../navigation/route";
+import type { ApplyWeek } from "../my-week/apply-week";
+import { ManualChanges } from "../my-week/manual-changes";
+import { WeekDay } from "../my-week/week-day";
+import { WeekHeader } from "../my-week/week-header";
+import { WeekTotals } from "../my-week/week-totals";
+import { WeekDecision } from "./week-decision";
+import "./team-week-screen.scss";
+
+type TeamWeekScreenProps = {
+  memberWeek: TeamMemberWeek;
+  viewer: User;
+};
+
+type TeamWeek = { timesheet: TimesheetWeek; personName: string | undefined };
+
+// The week itself carries no name, so the name comes from the people the viewer may see.
+async function loadTeamWeek({ userId, week }: TeamMemberWeek): Promise<TeamWeek> {
+  const [timesheet, team] = await Promise.all([fetchWeek(userId, week), fetchTeam()]);
+  const person = team.find((candidate) => candidate.id === userId);
+  return { timesheet, personName: person?.name };
+}
+
+function hasRecordedTime(timesheet: TimesheetWeek): boolean {
+  return timesheet.days.some((day) => day.workDays.length > 0);
+}
+
+export function TeamWeekScreen({ memberWeek, viewer }: TeamWeekScreenProps): ReactElement {
+  const { userId, week } = memberWeek;
+  const { isoYear, isoWeek } = week;
+  const loadWeek = useCallback(
+    () => loadTeamWeek({ userId, week: { isoYear, isoWeek } }),
+    [userId, isoYear, isoWeek],
+  );
+  const weekData = useRemoteData(loadWeek);
+  const headerLinks = {
+    weekHref: (otherWeek: IsoWeek) => teamWeekHash(userId, otherWeek),
+    backLink: { href: "#/team", label: "Back to Team" },
+  };
+
+  if (weekData.state.status === "loading") {
+    return (
+      <div className="team-week-screen">
+        <WeekHeader week={week} status={null} {...headerLinks} />
+        <Skeleton shapes={["block", "block", "block"]} />
+      </div>
+    );
+  }
+  if (weekData.state.status === "error") {
+    return (
+      <div className="team-week-screen">
+        <WeekHeader week={week} status={null} {...headerLinks} />
+        <ErrorPanel
+          title="This week could not be loaded."
+          error={weekData.state.error}
+          onRetry={weekData.retry}
+        />
+      </div>
+    );
+  }
+
+  const { timesheet, personName } = weekData.state.data;
+  const showWeek = weekData.show;
+  const applyWeek: ApplyWeek = async (request) => {
+    showWeek({ timesheet: await request(), personName });
+  };
+
+  return (
+    <div className="team-week-screen">
+      <WeekHeader
+        week={week}
+        status={<StatusBadge status={timesheet.status} />}
+        personName={personName}
+        {...headerLinks}
+      />
+      <ManualChanges changes={timesheet.manualChanges} projects={timesheet.projects} />
+      <WeekTotals timesheet={timesheet} />
+      <section className="team-week-screen__days" aria-labelledby="team-week-days-title">
+        <h2 className="team-week-screen__days-title" id="team-week-days-title">
+          Days
+        </h2>
+        {hasRecordedTime(timesheet) ? (
+          timesheet.days.map((day) => (
+            <WeekDay key={day.date} day={day} projects={timesheet.projects} />
+          ))
+        ) : (
+          <p className="team-week-screen__empty">No time recorded this week.</p>
+        )}
+      </section>
+      <WeekDecision timesheet={timesheet} viewer={viewer} applyWeek={applyWeek} />
+    </div>
+  );
+}

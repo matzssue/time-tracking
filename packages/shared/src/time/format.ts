@@ -37,6 +37,19 @@ export function formatDuration(minutes: number): string {
   return `${sign}${String(hours)}:${String(minutesOfHour).padStart(2, "0")}`;
 }
 
+const durationPattern = /^([+-]?)(\d+):([0-5]\d)$/;
+
+// The inverse of formatDuration, with an optional "+" for typed input. Returns null for other text.
+export function parseDuration(text: string): number | null {
+  const match = durationPattern.exec(text.trim());
+  if (match === null) {
+    return null;
+  }
+  const [, sign, hours, minutesOfHour] = match;
+  const minutes = Number(hours) * minutesPerHour + Number(minutesOfHour);
+  return sign === "-" ? -minutes : minutes;
+}
+
 export function formatDayLabel(date: Temporal.PlainDate): string {
   const weekdayName = weekdayNames[date.dayOfWeek - 1] ?? "";
   const monthName = monthNames[date.month - 1] ?? "";

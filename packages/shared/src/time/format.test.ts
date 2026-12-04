@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDayLabel, formatDuration, formatLocalTime, Temporal } from "../index";
+import { formatDayLabel, formatDuration, formatLocalTime, parseDuration, Temporal } from "../index";
 
 describe("formatDuration", () => {
   it.each([
@@ -23,6 +23,24 @@ describe("formatDuration", () => {
 
   it("R-4.10.8 throws a RangeError for minutes that are not a whole number", () => {
     expect(() => formatDuration(65.5)).toThrow(RangeError);
+  });
+});
+
+describe("parseDuration", () => {
+  it("R-4.10.7 reads 8:57 as 537 minutes", () => {
+    expect(parseDuration("8:57")).toBe(537);
+  });
+
+  it("R-4.6.4 reads -0:45 as minus 45 minutes", () => {
+    expect(parseDuration("-0:45")).toBe(-45);
+  });
+
+  it("R-4.6.4 reads +1:30 as plus 90 minutes", () => {
+    expect(parseDuration("+1:30")).toBe(90);
+  });
+
+  it.each(["1:60", "1.5"])("R-4.10.8 rejects %j, which is not H:MM", (text) => {
+    expect(parseDuration(text)).toBeNull();
   });
 });
 

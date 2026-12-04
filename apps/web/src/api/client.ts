@@ -93,3 +93,8 @@ export async function requestData<Data>(
 export async function requestNoContent(path: string, options: RequestOptions): Promise<void> {
   await send(path, options);
 }
+
+export async function requestFile(path: string): Promise<Blob> {
+  const response = await send(path, {});
+  return response.blob();
+}

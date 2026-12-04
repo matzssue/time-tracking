@@ -7,6 +7,15 @@
   align-items: start;
 }
 
+.week-header__back {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  min-height: var(--space-7);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
 .week-header__title {
   margin: 0;
   font-size: var(--font-size-lg);

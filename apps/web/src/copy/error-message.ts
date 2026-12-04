@@ -27,6 +27,8 @@ const messageByCode: Partial<Record<string, string>> = {
     "A work day can't move to another week. Delete it here and add it in the other week.",
   RECORD_RUNNING: "Stop it on My day first, then change it.",
   CONFLICT: "This conflicts with data that is already saved. Reload the page and try again.",
+  FORBIDDEN: "Your role can't do this.",
+  INVALID_WEEK: "This ISO week does not exist.",
 };
 
 // A form throws this before anything is sent, with a message written for the user.

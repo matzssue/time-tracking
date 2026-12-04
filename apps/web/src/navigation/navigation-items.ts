@@ -9,16 +9,22 @@ export type NavigationItem = {
 
 const myDay: NavigationItem = { screen: "my-day", label: "My day", href: "#/today" };
 const myWeek: NavigationItem = { screen: "my-week", label: "My week", href: "#/week" };
+const team: NavigationItem = { screen: "team", label: "Team", href: "#/team" };
+const admin: NavigationItem = { screen: "admin", label: "Admin", href: "#/admin" };
 
-// Team (manager) and Admin join these lists when their screens are built.
+// The first item of each list is the role's start page. An admin records no time.
 const itemsByRole: Record<UserRole, NavigationItem[]> = {
   employee: [myDay, myWeek],
-  manager: [myDay, myWeek],
-  admin: [],
+  manager: [myDay, myWeek, team],
+  admin: [team, admin],
 };
 
 export function navigationItemsFor(role: UserRole): NavigationItem[] {
   return itemsByRole[role];
+}
+
+export function startPageHref(role: UserRole): string | null {
+  return navigationItemsFor(role).at(0)?.href ?? null;
 }
 
 export function canOpenScreen(role: UserRole, screen: Route["screen"]): boolean {

@@ -1,0 +1,56 @@
+@use "../../styles/breakpoints";
+
+.admin-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.admin-screen__title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.admin-screen__sections {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+
+  @include breakpoints.wide {
+    display: flex;
+    gap: var(--space-1);
+    border-bottom: 1px solid var(--color-border);
+  }
+}
+
+.admin-screen__section-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--space-7);
+  padding: 0 var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+
+  @include breakpoints.wide {
+    background: none;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    color: var(--color-text-muted);
+  }
+}
+
+.admin-screen__section-link[aria-current="page"] {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+
+  @include breakpoints.wide {
+    border-color: transparent;
+    border-bottom-color: var(--color-primary);
+  }
+}

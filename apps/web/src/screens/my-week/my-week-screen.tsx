@@ -8,6 +8,7 @@ import { useRemoteData } from "../../hooks/use-remote-data";
 import type { ApplyWeek } from "./apply-week";
 import { EditableWeekDays } from "./editable-week-days";
 import { ManualChanges } from "./manual-changes";
+import { MyOvertime } from "./my-overtime";
 import { RejectionNotice } from "./rejection-notice";
 import { SubmitPanel } from "./submit-panel";
 import { WeekDay } from "./week-day";
@@ -93,8 +94,9 @@ export function MyWeekScreen({ userId, week }: MyWeekScreenProps): ReactElement 
         {renderDays()}
       </section>
       <WeekTotals timesheet={timesheet} />
-      <ManualChanges changes={timesheet.manualChanges} />
+      <ManualChanges changes={timesheet.manualChanges} projects={timesheet.projects} />
       <SubmitPanel timesheet={timesheet} applyWeek={applyWeek} />
+      <MyOvertime userId={userId} />
     </div>
   );
 }
