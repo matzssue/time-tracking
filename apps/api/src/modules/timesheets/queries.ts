@@ -1,36 +1,35 @@
 import {
   dailyTargetMinutes,
   dayBreakdown,
-  localDateOf,
   MANUAL_CHANGE_ACTIONS,
   type Temporal,
-  weekBounds,
   weekDates,
   type AuditRecord,
   type IsoWeek,
   type ProjectTotal,
   type TimesheetWeek,
-  type TimeSpan,
   type WeekDay,
-  type WorkDayTimes,
   type WorkModel,
 } from "@time-tracking/shared";
-import { and, asc, eq, gte, inArray, isNull, lt, type SQL } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { auditRecordColumns, auditRecordView } from "../../audit/audit-record-view";
 import type { Transaction } from "../../db/client";
-import { fromDatabaseDate, fromDatabaseInstant, toDatabaseInstant } from "../../db/instants";
-import { auditLog, breaks, timeEntries, users, workDays, workModels } from "../../db/schema";
+import { fromDatabaseDate } from "../../db/instants";
+import { auditLog, users, workDays, workModels } from "../../db/schema";
 import {
   breakView,
   isoStringOrNull,
   timeEntryView,
   workDayView,
-  type BreakRow,
   type TimeEntryRow,
-  type WorkDayRow,
 } from "../../time-data/views";
-import { findTimesheet, type TimesheetRow } from "../../time-data/week";
-
-type WorkDayWithContents = { workDay: WorkDayRow; breaks: BreakRow[]; entries: TimeEntryRow[] };
+import { dateOfWorkDay, findTimesheet, type TimesheetRow } from "../../time-data/week";
+import {
+  loadWorkDaysOfWeek,
+  workDaysClockedInDuring,
+  workDayTimes,
+  type WorkDayWithContents,
+} from "../../time-data/work-days-of-week";
 
 export type WeekTimes = {
   days: WeekDay[];
@@ -39,16 +38,6 @@ export type WeekTimes = {
   targetMinutes: number;
   actualMinutes: number;
 };
-
-// O-24: a work day belongs to the week of its clock-in, so the week selects work days by clocked_in_at.
-function workDaysClockedInDuring(ownerId: string, week: IsoWeek): SQL | undefined {
-  const bounds = weekBounds(week);
-  return and(
-    eq(workDays.userId, ownerId),
-    gte(workDays.clockedInAt, toDatabaseInstant(bounds.start)),
-    lt(workDays.clockedInAt, toDatabaseInstant(bounds.end)),
-  );
-}
 
 export async function hasOpenWorkDay(
   tx: Transaction,
@@ -62,34 +51,6 @@ export async function hasOpenWorkDay(
   return openWorkDay !== undefined;
 }
 
-async function loadWorkDaysOfWeek(
-  tx: Transaction,
-  ownerId: string,
-  week: IsoWeek,
-): Promise<WorkDayWithContents[]> {
-  const workDayRows = await tx.query.workDays.findMany({
-    where: workDaysClockedInDuring(ownerId, week),
-    orderBy: asc(workDays.clockedInAt),
-  });
-  if (workDayRows.length === 0) {
-    return [];
-  }
-  const workDayIds = workDayRows.map((workDay) => workDay.id);
-  const breakRows = await tx.query.breaks.findMany({
-    where: inArray(breaks.workDayId, workDayIds),
-    orderBy: asc(breaks.startedAt),
-  });
-  const entryRows = await tx.query.timeEntries.findMany({
-    where: inArray(timeEntries.workDayId, workDayIds),
-    orderBy: asc(timeEntries.startedAt),
-  });
-  return workDayRows.map((workDay) => ({
-    workDay,
-    breaks: breakRows.filter((breakRow) => breakRow.workDayId === workDay.id),
-    entries: entryRows.filter((entry) => entry.workDayId === workDay.id),
-  }));
-}
-
 async function loadWorkModels(tx: Transaction, ownerId: string): Promise<WorkModel[]> {
   const rows = await tx.query.workModels.findMany({ where: eq(workModels.userId, ownerId) });
   return rows.map((row) => ({
@@ -97,25 +58,6 @@ async function loadWorkModels(tx: Transaction, ownerId: string): Promise<WorkMod
     weeklyMinutes: row.weeklyMinutes,
     workingWeekdays: row.workingWeekdays,
   }));
-}
-
-function spanUntilNow(start: Date, end: Date | null, now: Temporal.Instant): TimeSpan {
-  return {
-    start: fromDatabaseInstant(start),
-    end: end === null ? now : fromDatabaseInstant(end),
-  };
-}
-
-// Entries are keyed by their id, so the breakdown gives each entry's net minutes.
-function workDayTimes(item: WorkDayWithContents, now: Temporal.Instant): WorkDayTimes {
-  return {
-    span: spanUntilNow(item.workDay.clockedInAt, item.workDay.clockedOutAt, now),
-    breaks: item.breaks.map((breakRow) => spanUntilNow(breakRow.startedAt, breakRow.endedAt, now)),
-    entries: item.entries.map((entry) => ({
-      key: entry.id,
-      span: spanUntilNow(entry.startedAt, entry.endedAt, now),
-    })),
-  };
 }
 
 function addToProjectTotal(
@@ -134,7 +76,7 @@ function addToProjectTotal(
 }
 
 function isClockedInOn(item: WorkDayWithContents, date: Temporal.PlainDate): boolean {
-  return localDateOf(fromDatabaseInstant(item.workDay.clockedInAt)).equals(date);
+  return dateOfWorkDay(item.workDay).equals(date);
 }
 
 function calculateWeekTimes(
@@ -197,17 +139,7 @@ async function loadManualChanges(
   week: IsoWeek,
 ): Promise<AuditRecord[]> {
   const rows = await tx
-    .select({
-      id: auditLog.id,
-      occurredAt: auditLog.occurredAt,
-      actorId: users.id,
-      actorName: users.name,
-      action: auditLog.action,
-      entityId: auditLog.entityId,
-      oldValue: auditLog.oldValue,
-      newValue: auditLog.newValue,
-      reason: auditLog.reason,
-    })
+    .select(auditRecordColumns)
     .from(auditLog)
     .innerJoin(users, eq(users.id, auditLog.actorId))
     .where(
@@ -219,16 +151,7 @@ async function loadManualChanges(
       ),
     )
     .orderBy(asc(auditLog.id));
-  return rows.map((row) => ({
-    id: row.id,
-    occurredAt: row.occurredAt.toISOString(),
-    actor: { id: row.actorId, name: row.actorName },
-    action: row.action,
-    entityId: row.entityId,
-    oldValue: row.oldValue,
-    newValue: row.newValue,
-    reason: row.reason,
-  }));
+  return rows.map(auditRecordView);
 }
 
 // O-15: an approved week shows the totals saved at approval, not a new calculation.

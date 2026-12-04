@@ -16,6 +16,11 @@ export function weekOfWorkDay(workDay: WorkDayRow): IsoWeek {
   return weekOfInstant(fromDatabaseInstant(workDay.clockedInAt));
 }
 
+// O-24: a work day and everything in it belong to the Berlin date of its clock-in.
+export function dateOfWorkDay(workDay: WorkDayRow): Temporal.PlainDate {
+  return localDateOf(fromDatabaseInstant(workDay.clockedInAt));
+}
+
 export function isSameWeek(first: IsoWeek, second: IsoWeek): boolean {
   return first.isoYear === second.isoYear && first.isoWeek === second.isoWeek;
 }

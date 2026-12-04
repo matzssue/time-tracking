@@ -20,10 +20,8 @@ import {
   canChangeTimeData,
   canDecideWeek,
   canListTeam,
-  canReadUserData,
   canReopenApprovedWeek,
   type Access,
-  type Owner,
 } from "../../authorization/policies";
 import type { Clock } from "../../clock";
 import type { Database, Transaction } from "../../db/client";
@@ -32,6 +30,7 @@ import { lockOwner } from "../../db/lock-owner";
 import { onlyRow } from "../../db/only-row";
 import { timesheets, users } from "../../db/schema";
 import { DomainError } from "../../errors";
+import { ensureCanReadOwner } from "../../time-data/owner";
 import { findTimesheet, type TimesheetRow } from "../../time-data/week";
 import { hasOpenWorkDay, loadTimesheetWeek, loadWeekTimes } from "./queries";
 
@@ -51,17 +50,6 @@ function requireExistingWeek(params: WeekParams): IsoWeek {
     throw new DomainError("INVALID_WEEK");
   }
   return week;
-}
-
-async function ensureCanReadOwner(tx: Transaction, actor: User, ownerId: string): Promise<void> {
-  const owner: Owner | undefined = await tx.query.users.findFirst({
-    columns: { id: true, role: true, managerId: true },
-    where: eq(users.id, ownerId),
-  });
-  if (owner === undefined) {
-    throw new DomainError("NOT_FOUND");
-  }
-  ensureAllowed(canReadUserData(actor, owner));
 }
 
 // The lock is on the week's owner, so an approval and the owner's own changes wait for each other.

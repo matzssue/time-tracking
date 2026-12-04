@@ -47,6 +47,27 @@ export const MANUAL_CHANGE_ACTIONS = [
   "time_entry.deleted",
 ] as const satisfies readonly AuditAction[];
 
+export const TIME_DATA_ACTIONS = [
+  "work_day.clocked_in",
+  "work_day.clocked_out",
+  "work_day.created",
+  "work_day.updated",
+  "work_day.deleted",
+  "work_day.discarded",
+  "break.started",
+  "break.ended",
+  "break.created",
+  "break.updated",
+  "break.deleted",
+  "break.discarded",
+  "time_entry.started",
+  "time_entry.stopped",
+  "time_entry.created",
+  "time_entry.updated",
+  "time_entry.deleted",
+  "time_entry.discarded",
+] as const satisfies readonly AuditAction[];
+
 export const AUDIT_ACTIONS_REQUIRING_REASON = [
   ...MANUAL_CHANGE_ACTIONS,
   "timesheet.rejected",

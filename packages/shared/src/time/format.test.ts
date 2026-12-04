@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDuration } from "../index";
+import { formatDuration, formatLocalTime, Temporal } from "../index";
 
 describe("formatDuration", () => {
   it.each([
@@ -23,5 +23,12 @@ describe("formatDuration", () => {
 
   it("R-4.10.8 throws a RangeError for minutes that are not a whole number", () => {
     expect(() => formatDuration(65.5)).toThrow(RangeError);
+  });
+});
+
+describe("formatLocalTime", () => {
+  it("R-4.10.3 R-4.10.5 shows Berlin wall-clock time on both sides of the October clock change", () => {
+    expect(formatLocalTime(Temporal.Instant.from("2026-10-24T23:00:00Z"))).toBe("01:00");
+    expect(formatLocalTime(Temporal.Instant.from("2026-10-25T04:00:00Z"))).toBe("05:00");
   });
 });

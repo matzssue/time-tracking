@@ -5,8 +5,11 @@ import { loadCurrentUser } from "./auth/session";
 import type { Clock } from "./clock";
 import type { Database } from "./db/client";
 import { handleError, handleNotFound } from "./errors";
+import { auditLogRoutes } from "./modules/audit-log/routes";
+import { exportRoutes } from "./modules/exports/routes";
 import { healthRoutes } from "./modules/health/routes";
 import { manualChangeRoutes } from "./modules/manual-changes/routes";
+import { overtimeRoutes } from "./modules/overtime/routes";
 import { projectRoutes } from "./modules/projects/routes";
 import { sessionRoutes } from "./modules/session/routes";
 import { teamRoutes } from "./modules/team/routes";
@@ -39,6 +42,9 @@ export function buildApp(dependencies: AppDependencies): FastifyInstance {
   void app.register(timeRecordingRoutes(dependencies.db, dependencies.clock));
   void app.register(manualChangeRoutes(dependencies.db, dependencies.clock));
   void app.register(timesheetRoutes(dependencies.db, dependencies.clock));
+  void app.register(overtimeRoutes(dependencies.db, dependencies.clock));
+  void app.register(auditLogRoutes(dependencies.db));
+  void app.register(exportRoutes(dependencies.db));
 
   return app;
 }

@@ -15,8 +15,32 @@ export {
 export { dayBreakdown, netMinutes, type DayBreakdown, type WorkDayTimes } from "./time/net-time";
 export { dailyTargetMinutes, weeklyTargetMinutes, type WorkModel } from "./time/targets";
 export { overtimeBalanceMinutes } from "./time/overtime";
-export { formatDuration } from "./time/format";
+export { monthBounds } from "./time/months";
+export { formatDuration, formatLocalTime } from "./time/format";
+export {
+  auditLogQuerySchema,
+  auditLogRecordSchema,
+  auditLogResponseSchema,
+  userHistoryParamsSchema,
+  userHistoryResponseSchema,
+  type AuditLogQuery,
+  type AuditLogRecord,
+  type UserHistoryParams,
+} from "./schemas/audit-log";
+export { approvedHoursQuerySchema, type ApprovedHoursQuery } from "./schemas/exports";
 export { healthResponseSchema, type HealthResponse } from "./schemas/health";
+export {
+  approvedWeekTotalsSchema,
+  overtimeAccountSchema,
+  overtimeCorrectionRequestSchema,
+  overtimeCorrectionSchema,
+  overtimeParamsSchema,
+  type ApprovedWeekTotals,
+  type OvertimeAccount,
+  type OvertimeCorrection,
+  type OvertimeCorrectionRequest,
+  type OvertimeParams,
+} from "./schemas/overtime";
 export {
   projectSchema,
   projectsResponseSchema,
@@ -80,6 +104,7 @@ export {
   AUDIT_ACTIONS_REQUIRING_REASON,
   ENTRY_CATEGORIES,
   MANUAL_CHANGE_ACTIONS,
+  TIME_DATA_ACTIONS,
   TIMESHEET_STATUSES,
   USER_ROLES,
   type AuditAction,

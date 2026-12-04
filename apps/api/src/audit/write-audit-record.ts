@@ -9,7 +9,7 @@ export type NewAuditRecord = {
   subjectUserId: string;
   action: AuditAction;
   entityId: string;
-  week: IsoWeek;
+  week: IsoWeek | null;
   reason: string | null;
   oldValue?: unknown;
   newValue?: unknown;
@@ -22,8 +22,8 @@ export async function writeAuditRecord(tx: Transaction, record: NewAuditRecord):
     subjectUserId: record.subjectUserId,
     action: record.action,
     entityId: record.entityId,
-    isoYear: record.week.isoYear,
-    isoWeek: record.week.isoWeek,
+    isoYear: record.week?.isoYear ?? null,
+    isoWeek: record.week?.isoWeek ?? null,
     oldValue: record.oldValue ?? null,
     newValue: record.newValue ?? null,
     reason: record.reason,

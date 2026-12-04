@@ -1,4 +1,14 @@
+import type { Temporal } from "temporal-polyfill";
+import { COMPANY_TIME_ZONE } from "./company-time-zone";
+
 const minutesPerHour = 60;
+
+export function formatLocalTime(instant: Temporal.Instant): string {
+  return instant
+    .toZonedDateTimeISO(COMPANY_TIME_ZONE)
+    .toPlainTime()
+    .toString({ smallestUnit: "minute" });
+}
 
 export function formatDuration(minutes: number): string {
   if (!Number.isInteger(minutes)) {
