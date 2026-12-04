@@ -18,25 +18,17 @@ import {
 import { and, asc, eq, gte, inArray, isNull, lt, type SQL } from "drizzle-orm";
 import type { Transaction } from "../../db/client";
 import { fromDatabaseDate, fromDatabaseInstant, toDatabaseInstant } from "../../db/instants";
-import {
-  auditLog,
-  breaks,
-  timeEntries,
-  timesheets,
-  users,
-  workDays,
-  workModels,
-} from "../../db/schema";
+import { auditLog, breaks, timeEntries, users, workDays, workModels } from "../../db/schema";
 import {
   breakView,
+  isoStringOrNull,
   timeEntryView,
   workDayView,
   type BreakRow,
   type TimeEntryRow,
   type WorkDayRow,
 } from "../../time-data/views";
-
-export type TimesheetRow = typeof timesheets.$inferSelect;
+import { findTimesheet, type TimesheetRow } from "../../time-data/week";
 
 type WorkDayWithContents = { workDay: WorkDayRow; breaks: BreakRow[]; entries: TimeEntryRow[] };
 
@@ -47,20 +39,6 @@ export type WeekTimes = {
   targetMinutes: number;
   actualMinutes: number;
 };
-
-export async function findTimesheet(
-  tx: Transaction,
-  ownerId: string,
-  week: IsoWeek,
-): Promise<TimesheetRow | undefined> {
-  return tx.query.timesheets.findFirst({
-    where: and(
-      eq(timesheets.userId, ownerId),
-      eq(timesheets.isoYear, week.isoYear),
-      eq(timesheets.isoWeek, week.isoWeek),
-    ),
-  });
-}
 
 // O-24: a work day belongs to the week of its clock-in, so the week selects work days by clocked_in_at.
 function workDaysClockedInDuring(ownerId: string, week: IsoWeek): SQL | undefined {
@@ -268,10 +246,6 @@ function savedOrCalculatedTotals(
   return { targetMinutes: timesheet.targetMinutes, actualMinutes: timesheet.actualMinutes };
 }
 
-function isoStringOrNull(instant: Date | null | undefined): string | null {
-  return instant === null || instant === undefined ? null : instant.toISOString();
-}
-
 export async function loadTimesheetWeek(
   tx: Transaction,
   ownerId: string,
@@ -286,8 +260,8 @@ export async function loadTimesheetWeek(
     isoYear: week.isoYear,
     isoWeek: week.isoWeek,
     status: timesheet?.status ?? "open",
-    submittedAt: isoStringOrNull(timesheet?.submittedAt),
-    decidedAt: isoStringOrNull(timesheet?.decidedAt),
+    submittedAt: timesheet === undefined ? null : isoStringOrNull(timesheet.submittedAt),
+    decidedAt: timesheet === undefined ? null : isoStringOrNull(timesheet.decidedAt),
     rejectionComment: timesheet?.rejectionComment ?? null,
     days: times.days,
     totalsByProject: times.totalsByProject,

@@ -3,7 +3,7 @@ import type { Transaction } from "../db/client";
 import { toDatabaseInstant } from "../db/instants";
 import { auditLog } from "../db/schema";
 
-export type AuditRecord = {
+export type NewAuditRecord = {
   occurredAt: Temporal.Instant;
   actorId: string;
   subjectUserId: string;
@@ -15,7 +15,7 @@ export type AuditRecord = {
   newValue?: unknown;
 };
 
-export async function writeAuditRecord(tx: Transaction, record: AuditRecord): Promise<void> {
+export async function writeAuditRecord(tx: Transaction, record: NewAuditRecord): Promise<void> {
   await tx.insert(auditLog).values({
     occurredAt: toDatabaseInstant(record.occurredAt),
     actorId: record.actorId,

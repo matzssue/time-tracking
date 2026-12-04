@@ -10,15 +10,18 @@ import {
   type Today,
   type User,
 } from "@time-tracking/shared";
-import { and, eq } from "drizzle-orm";
-import { writeAuditRecord, type AuditRecord } from "../../audit/write-audit-record";
+import { eq } from "drizzle-orm";
+import { writeAuditRecord, type NewAuditRecord } from "../../audit/write-audit-record";
+import { ensureAllowed } from "../../authorization/ensure-allowed";
 import { canRecordTime } from "../../authorization/policies";
 import type { Clock } from "../../clock";
 import type { Database, Transaction } from "../../db/client";
 import { fromDatabaseInstant, toDatabaseInstant } from "../../db/instants";
 import { lockOwner } from "../../db/lock-owner";
-import { breaks, projectMembers, timeEntries, workDays } from "../../db/schema";
+import { onlyRow } from "../../db/only-row";
+import { breaks, timeEntries, workDays } from "../../db/schema";
 import { DomainError, type ErrorCode } from "../../errors";
+import { ensureProjectMember } from "../../time-data/project-membership";
 import {
   breakView,
   timeEntryView,
@@ -32,7 +35,12 @@ import { findOpenWorkDay, findRunningBreak, findRunningEntry, loadToday } from "
 
 type Change = { tx: Transaction; actor: User; now: Temporal.Instant };
 
-type RecordingAudit = Pick<AuditRecord, "action" | "entityId" | "week" | "oldValue" | "newValue">;
+type RecordingAudit = Pick<
+  NewAuditRecord,
+  "action" | "entityId" | "week" | "oldValue" | "newValue"
+>;
+
+type EntryTarget = { projectId: string | null; category: EntryCategory | null };
 
 function auditRecording(change: Change, record: RecordingAudit): Promise<void> {
   return writeAuditRecord(change.tx, {
@@ -44,12 +52,6 @@ function auditRecording(change: Change, record: RecordingAudit): Promise<void> {
   });
 }
 
-function ensureCanRecordTime(actor: User): void {
-  if (canRecordTime(actor) === "forbidden") {
-    throw new DomainError("FORBIDDEN");
-  }
-}
-
 // "now" is read after the lock, so the changes of one user, queued by the lock, get times in order.
 async function recordTime(
   db: Database,
@@ -57,21 +59,13 @@ async function recordTime(
   actor: User,
   applyChange: (change: Change) => Promise<void>,
 ): Promise<Today> {
-  ensureCanRecordTime(actor);
+  ensureAllowed(canRecordTime(actor));
   return db.transaction(async (tx) => {
     await lockOwner(tx, actor.id);
     const now = cutToMinute(clock.now());
     await applyChange({ tx, actor, now });
     return loadToday(tx, actor.id, now);
   });
-}
-
-function onlyRow<Row>(rows: Row[]): Row {
-  const [row] = rows;
-  if (row === undefined) {
-    throw new Error("The statement returned no row.");
-  }
-  return row;
 }
 
 function wouldHaveZeroLength(startedAt: Date, now: Temporal.Instant): boolean {
@@ -84,15 +78,6 @@ async function requireOpenWorkDay(change: Change, errorCode: ErrorCode): Promise
     throw new DomainError(errorCode);
   }
   return workDay;
-}
-
-async function ensureProjectMember(change: Change, projectId: string): Promise<void> {
-  const membership = await change.tx.query.projectMembers.findFirst({
-    where: and(eq(projectMembers.projectId, projectId), eq(projectMembers.userId, change.actor.id)),
-  });
-  if (membership === undefined) {
-    throw new DomainError("NOT_FOUND");
-  }
 }
 
 async function closeEntry(change: Change, week: IsoWeek, entry: TimeEntryRow): Promise<void> {
@@ -190,19 +175,16 @@ async function endRunningBreak(change: Change, week: IsoWeek, workDayId: string)
   }
 }
 
-async function entryTarget(
-  change: Change,
-  request: StartTimerRequest,
-): Promise<{ projectId: string | null; category: EntryCategory | null }> {
+async function entryTarget(change: Change, request: StartTimerRequest): Promise<EntryTarget> {
   if ("projectId" in request) {
-    await ensureProjectMember(change, request.projectId);
+    await ensureProjectMember(change.tx, change.actor.id, request.projectId);
     return { projectId: request.projectId, category: null };
   }
   return { projectId: null, category: request.category };
 }
 
 export async function getToday(db: Database, clock: Clock, actor: User): Promise<Today> {
-  ensureCanRecordTime(actor);
+  ensureAllowed(canRecordTime(actor));
   return db.transaction((tx) => loadToday(tx, actor.id, cutToMinute(clock.now())), {
     isolationLevel: "repeatable read",
     accessMode: "read only",

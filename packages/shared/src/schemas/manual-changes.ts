@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { ENTRY_CATEGORIES } from "../value-lists";
-
-const reasonSchema = z.string().trim().min(1).max(500);
+import { reasonSchema } from "./reason";
 
 export const recordParamsSchema = z.object({ id: z.uuid() });
 

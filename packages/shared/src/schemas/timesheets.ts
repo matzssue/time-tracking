@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ENTRY_CATEGORIES, TIMESHEET_STATUSES } from "../value-lists";
+import { reasonSchema } from "./reason";
 import { breakSchema, timeEntrySchema, workDaySchema } from "./time-recording";
 
 export const weekParamsSchema = z.object({
@@ -11,13 +12,13 @@ export const weekParamsSchema = z.object({
 export type WeekParams = z.infer<typeof weekParamsSchema>;
 
 export const rejectWeekRequestSchema = z.object({
-  comment: z.string().trim().min(1).max(500),
+  comment: reasonSchema,
 });
 
 export type RejectWeekRequest = z.infer<typeof rejectWeekRequestSchema>;
 
 export const reopenWeekRequestSchema = z.object({
-  reason: z.string().trim().min(1).max(500),
+  reason: reasonSchema,
 });
 
 export type ReopenWeekRequest = z.infer<typeof reopenWeekRequestSchema>;

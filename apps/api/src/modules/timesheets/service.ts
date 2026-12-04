@@ -15,6 +15,7 @@ import {
 } from "@time-tracking/shared";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { writeAuditRecord } from "../../audit/write-audit-record";
+import { ensureAllowed } from "../../authorization/ensure-allowed";
 import {
   canChangeTimeData,
   canDecideWeek,
@@ -28,15 +29,11 @@ import type { Clock } from "../../clock";
 import type { Database, Transaction } from "../../db/client";
 import { toDatabaseInstant } from "../../db/instants";
 import { lockOwner } from "../../db/lock-owner";
+import { onlyRow } from "../../db/only-row";
 import { timesheets, users } from "../../db/schema";
 import { DomainError } from "../../errors";
-import {
-  findTimesheet,
-  hasOpenWorkDay,
-  loadTimesheetWeek,
-  loadWeekTimes,
-  type TimesheetRow,
-} from "./queries";
+import { findTimesheet, type TimesheetRow } from "../../time-data/week";
+import { hasOpenWorkDay, loadTimesheetWeek, loadWeekTimes } from "./queries";
 
 type WeekChange = {
   tx: Transaction;
@@ -47,15 +44,6 @@ type WeekChange = {
 };
 
 type TimesheetValues = Partial<typeof timesheets.$inferInsert>;
-
-function ensureAllowed(access: Access): void {
-  if (access === "forbidden") {
-    throw new DomainError("FORBIDDEN");
-  }
-  if (access === "not_found") {
-    throw new DomainError("NOT_FOUND");
-  }
-}
 
 function requireExistingWeek(params: WeekParams): IsoWeek {
   const week = { isoYear: params.isoYear, isoWeek: params.isoWeek };
@@ -123,14 +111,12 @@ async function insertTimesheet(
   change: WeekChange,
   values: TimesheetValues & { status: TimesheetStatus },
 ): Promise<TimesheetRow> {
-  const [timesheet] = await change.tx
-    .insert(timesheets)
-    .values({ ...values, userId: change.ownerId, ...change.week })
-    .returning();
-  if (timesheet === undefined) {
-    throw new Error("The timesheet was not inserted.");
-  }
-  return timesheet;
+  return onlyRow(
+    await change.tx
+      .insert(timesheets)
+      .values({ ...values, userId: change.ownerId, ...change.week })
+      .returning(),
+  );
 }
 
 function auditTimesheet(

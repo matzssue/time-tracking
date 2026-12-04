@@ -1,14 +1,12 @@
 import type { Project, User } from "@time-tracking/shared";
 import { asc, eq } from "drizzle-orm";
+import { ensureAllowed } from "../../authorization/ensure-allowed";
 import { canRecordTime } from "../../authorization/policies";
 import type { Database } from "../../db/client";
 import { projectMembers, projects } from "../../db/schema";
-import { DomainError } from "../../errors";
 
 export async function listMemberProjects(db: Database, actor: User): Promise<Project[]> {
-  if (canRecordTime(actor) === "forbidden") {
-    throw new DomainError("FORBIDDEN");
-  }
+  ensureAllowed(canRecordTime(actor));
   return db
     .select({ id: projects.id, name: projects.name })
     .from(projects)

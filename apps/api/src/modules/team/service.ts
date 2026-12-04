@@ -1,14 +1,12 @@
 import type { User } from "@time-tracking/shared";
 import { asc, eq, inArray } from "drizzle-orm";
+import { ensureAllowed } from "../../authorization/ensure-allowed";
 import { canListTeam } from "../../authorization/policies";
 import type { Database } from "../../db/client";
 import { users } from "../../db/schema";
-import { DomainError } from "../../errors";
 
 export async function listTeam(db: Database, actor: User): Promise<User[]> {
-  if (canListTeam(actor) === "forbidden") {
-    throw new DomainError("FORBIDDEN");
-  }
+  ensureAllowed(canListTeam(actor));
   const visibleUsers =
     actor.role === "admin"
       ? inArray(users.role, ["employee", "manager"])

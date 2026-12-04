@@ -13,15 +13,18 @@ import {
   type WorkDay,
   type WorkDayChangeRequest,
 } from "@time-tracking/shared";
-import { and, eq } from "drizzle-orm";
-import { writeAuditRecord, type AuditRecord } from "../../audit/write-audit-record";
+import { eq } from "drizzle-orm";
+import { writeAuditRecord, type NewAuditRecord } from "../../audit/write-audit-record";
+import { ensureAllowed } from "../../authorization/ensure-allowed";
 import { canChangeTimeData, canRecordTime } from "../../authorization/policies";
 import type { Clock } from "../../clock";
 import type { Database, Transaction } from "../../db/client";
 import { toDatabaseInstant } from "../../db/instants";
 import { lockOwner } from "../../db/lock-owner";
-import { breaks, projectMembers, timeEntries, workDays } from "../../db/schema";
+import { onlyRow } from "../../db/only-row";
+import { breaks, timeEntries, workDays } from "../../db/schema";
 import { DomainError } from "../../errors";
+import { ensureProjectMember } from "../../time-data/project-membership";
 import {
   breakView,
   timeEntryView,
@@ -36,7 +39,7 @@ import { findWorkDayContaining, hasBreakOrEntry, hasBreakOrEntryOutside } from "
 type ManualChange = { tx: Transaction; actor: User; now: Temporal.Instant; reason: string };
 
 type ManualChangeAudit = Pick<
-  AuditRecord,
+  NewAuditRecord,
   "action" | "entityId" | "week" | "oldValue" | "newValue"
 >;
 
@@ -60,22 +63,12 @@ async function changeOwnTimeData<Result>(
   reason: string,
   applyChange: (change: ManualChange) => Promise<Result>,
 ): Promise<Result> {
-  if (canRecordTime(actor) === "forbidden") {
-    throw new DomainError("FORBIDDEN");
-  }
+  ensureAllowed(canRecordTime(actor));
   return db.transaction(async (tx) => {
     await lockOwner(tx, actor.id);
     const now = cutToMinute(clock.now());
     return applyChange({ tx, actor, now, reason });
   });
-}
-
-function onlyRow<Row>(rows: Row[]): Row {
-  const [row] = rows;
-  if (row === undefined) {
-    throw new Error("The statement returned no row.");
-  }
-  return row;
 }
 
 function timeRangeOf(startedAt: string, endedAt: string, now: Temporal.Instant): TimeSpan {
@@ -168,15 +161,6 @@ async function ensureStaysInWorkDay(
   }
 }
 
-async function ensureProjectMember(change: ManualChange, projectId: string): Promise<void> {
-  const membership = await change.tx.query.projectMembers.findFirst({
-    where: and(eq(projectMembers.projectId, projectId), eq(projectMembers.userId, change.actor.id)),
-  });
-  if (membership === undefined) {
-    throw new DomainError("NOT_FOUND");
-  }
-}
-
 // Membership is checked only for a project the entry did not have before, so changing the times
 // of an entry keeps its project even after the user has left it (O-29).
 async function entryTargetOf(
@@ -186,7 +170,7 @@ async function entryTargetOf(
 ): Promise<EntryTarget> {
   if ("projectId" in request) {
     if (request.projectId !== currentProjectId) {
-      await ensureProjectMember(change, request.projectId);
+      await ensureProjectMember(change.tx, change.actor.id, request.projectId);
     }
     return { projectId: request.projectId, category: null };
   }

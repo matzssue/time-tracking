@@ -5,7 +5,7 @@ export type WorkDayRow = typeof workDays.$inferSelect;
 export type BreakRow = typeof breaks.$inferSelect;
 export type TimeEntryRow = typeof timeEntries.$inferSelect;
 
-function isoStringOrNull(instant: Date | null): string | null {
+export function isoStringOrNull(instant: Date | null): string | null {
   return instant === null ? null : instant.toISOString();
 }
 
