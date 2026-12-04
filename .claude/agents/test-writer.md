@@ -25,6 +25,7 @@ Do not read the bodies of the functions you are testing.
 - Tests for the requirement IDs in the brief. Each test name starts with its ID.
 - The edge cases that matter for each rule: the 23 and 25 hour days, entries across midnight, the ISO week across the year, a work model change in the middle of a week, a locked week, two requests at the same time, a user without access.
 - Authorization as a table of actor, target and expected status.
+- Only the tests worth keeping by the checklist in the `testing` skill, within its budgets. Say in the report how many you wrote.
 
 ## Rules
 
