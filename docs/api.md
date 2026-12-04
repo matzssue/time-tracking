@@ -143,7 +143,7 @@ Errors: end not after start once cut to the minute, `INVALID_TIME_RANGE` 400; en
 | Method and path | Who | Result |
 | --- | --- | --- |
 | `GET /audit-log` | admin | `200` `{ records, projects }`: every record with its `subject` (the user it is about), newest first, paged with `?before=<id>&limit=`, and the projects these records refer to |
-| `GET /users/:userId/history` | owner, their manager, admin | `200` the records of the user's work days, breaks and entries, newest first, paged with `?before=<id>&limit=` |
+| `GET /users/:userId/history` | owner, their manager, admin | `200` `{ records, projects }`: the records of the user's work days, breaks and entries, newest first, paged with `?before=<id>&limit=`, and the projects these records refer to. Target is an admin: 404 |
 | `GET /exports/approved-hours.csv?month=YYYY-MM` | admin | `200` `text/csv`: employee, date, project or category, start, end, break, net. One row per entry and per Unassigned stretch, approved weeks only, Berlin times, `H:MM` |
 
 `limit` is 50 when it is left out and at most 200. To get the next page, pass the `id` of the last record shown as `before`.

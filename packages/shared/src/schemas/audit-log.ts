@@ -29,4 +29,9 @@ export const userHistoryParamsSchema = z.object({ userId: z.uuid() });
 
 export type UserHistoryParams = z.infer<typeof userHistoryParamsSchema>;
 
-export const userHistoryResponseSchema = z.array(auditRecordSchema);
+export const userHistoryResponseSchema = z.object({
+  records: z.array(auditRecordSchema),
+  projects: z.array(projectSchema),
+});
+
+export type UserHistoryResponse = z.infer<typeof userHistoryResponseSchema>;

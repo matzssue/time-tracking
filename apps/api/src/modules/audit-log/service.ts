@@ -2,8 +2,8 @@ import {
   TIME_DATA_ACTIONS,
   type AuditLogQuery,
   type AuditLogResponse,
-  type AuditRecord,
   type User,
+  type UserHistoryResponse,
 } from "@time-tracking/shared";
 import { and, desc, eq, inArray, lt, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -55,7 +55,7 @@ export async function listUserHistory(
   actor: User,
   ownerId: string,
   query: AuditLogQuery,
-): Promise<AuditRecord[]> {
+): Promise<UserHistoryResponse> {
   return db.transaction(
     async (tx) => {
       await ensureCanReadTimeDataOf(tx, actor, ownerId);
@@ -72,7 +72,9 @@ export async function listUserHistory(
         )
         .orderBy(desc(auditLog.id))
         .limit(query.limit);
-      return rows.map(auditRecordView);
+      const records = rows.map(auditRecordView);
+      const projects = await loadProjectsByIds(tx, projectIdsOfAuditRecords(records));
+      return { records, projects };
     },
     { isolationLevel: "repeatable read", accessMode: "read only" },
   );

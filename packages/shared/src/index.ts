@@ -33,6 +33,7 @@ export {
   type AuditLogRecord,
   type AuditLogResponse,
   type UserHistoryParams,
+  type UserHistoryResponse,
 } from "./schemas/audit-log";
 export { approvedHoursQuerySchema, type ApprovedHoursQuery } from "./schemas/exports";
 export { errorResponseSchema, type ErrorResponse } from "./schemas/errors";

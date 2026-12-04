@@ -1,4 +1,4 @@
-import type { AuditLogResponse, AuditRecord } from "@time-tracking/shared";
+import type { AuditLogResponse, UserHistoryResponse } from "@time-tracking/shared";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { auditLog } from "../../src/db/schema";
 import { createTestApp, login } from "../support/app";
@@ -270,7 +270,7 @@ describe("GET /api/users/:userId/history", () => {
 
     expect(response.statusCode).toBe(200);
     const anna = { id: team.anna.id, name: "Anna" };
-    expect(response.json<AuditRecord[]>()).toEqual([
+    expect(response.json<UserHistoryResponse>().records).toEqual([
       {
         id: entryId,
         occurredAt: iso("2026-12-01T17:05+01:00"),
@@ -304,6 +304,27 @@ describe("GET /api/users/:userId/history", () => {
         newValue: { clockedInAt: "2026-12-01T06:00:00.000Z" },
         reason: null,
       },
+    ]);
+  });
+
+  it("R-4.8.15 R-4.8.2 names the projects the records of the history refer to", async () => {
+    const kita = await createProject(db, { name: "Kita Sonnenschein" });
+    await insertAuditRecord(db, {
+      occurredAt: "2026-12-02T17:00+01:00",
+      actorId: team.anna.id,
+      action: "time_entry.deleted",
+      entityId: ENTRY_ID,
+      subjectUserId: team.anna.id,
+      week: W49,
+      oldValue: { projectId: kita.id },
+      reason: "Booked on the wrong day",
+    });
+    const asAnna = await sessionOf(app, team.anna.id);
+
+    const response = await asAnna.get(`/api/users/${team.anna.id}/history`);
+
+    expect(response.json<UserHistoryResponse>().projects).toEqual([
+      { id: kita.id, name: "Kita Sonnenschein" },
     ]);
   });
 
