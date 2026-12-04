@@ -15,12 +15,7 @@
       "Bash(git show *)",
       "Bash(docker compose *)"
     ],
-    "deny": [
-      "Read(./.env)",
-      "Read(./**/.env)",
-      "Read(./.env.local)",
-      "Read(./**/.env.local)"
-    ]
+    "deny": ["Read(./.env)", "Read(./**/.env)", "Read(./.env.local)", "Read(./**/.env.local)"]
   },
   "hooks": {
     "PreToolUse": [
@@ -30,6 +25,17 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-committed-migrations.mjs\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/format-file.mjs\""
           }
         ]
       }

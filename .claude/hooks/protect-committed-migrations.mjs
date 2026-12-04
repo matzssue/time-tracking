@@ -13,7 +13,9 @@ function readStdin() {
 
 function isCommitted(relativePath, projectDirectory) {
   try {
-    execFileSync("git", ["-C", projectDirectory, "cat-file", "-e", `HEAD:${relativePath}`], { stdio: "ignore" });
+    execFileSync("git", ["-C", projectDirectory, "cat-file", "-e", `HEAD:${relativePath}`], {
+      stdio: "ignore",
+    });
     return true;
   } catch {
     return false;
@@ -29,7 +31,10 @@ if (typeof filePath === "string") {
   const absolutePath = path.resolve(workingDirectory, filePath);
   const relativePath = path.relative(projectDirectory, absolutePath).split(path.sep).join("/");
 
-  if (relativePath.startsWith(MIGRATIONS_DIRECTORY) && isCommitted(relativePath, projectDirectory)) {
+  if (
+    relativePath.startsWith(MIGRATIONS_DIRECTORY) &&
+    isCommitted(relativePath, projectDirectory)
+  ) {
     process.stderr.write(
       `${relativePath} is already committed. Committed migrations are never edited. Create a new migration with pnpm db:generate.\n`,
     );
