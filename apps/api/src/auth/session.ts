@@ -16,18 +16,22 @@ declare module "fastify" {
 }
 
 const SESSION_COOKIE = "session";
+const SESSION_COOKIE_PATH = "/";
+const SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
 
-export function startSession(reply: FastifyReply, userId: string): void {
+export function startSession(reply: FastifyReply, userId: string, secure: boolean): void {
   void reply.setCookie(SESSION_COOKIE, userId, {
-    path: "/",
+    path: SESSION_COOKIE_PATH,
     httpOnly: true,
     sameSite: "lax",
+    secure,
     signed: true,
+    maxAge: SESSION_MAX_AGE_SECONDS,
   });
 }
 
 export function endSession(reply: FastifyReply): void {
-  void reply.clearCookie(SESSION_COOKIE, { path: "/" });
+  void reply.clearCookie(SESSION_COOKIE, { path: SESSION_COOKIE_PATH });
 }
 
 function readSessionUserId(request: FastifyRequest): string | undefined {

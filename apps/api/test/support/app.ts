@@ -37,7 +37,7 @@ export async function createTestApp(): Promise<{
 }> {
   const db = createDatabase(loadTestDatabaseUrl());
   const clock = createTestClock();
-  const app = buildApp({ db, clock, sessionSecret: TEST_SESSION_SECRET });
+  const app = buildApp({ db, clock, sessionSecret: TEST_SESSION_SECRET, secureCookies: false });
   app.addHook("onClose", async () => {
     await db.$client.end();
   });

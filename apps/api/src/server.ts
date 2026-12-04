@@ -9,6 +9,7 @@ const app = buildApp({
   db,
   clock: systemClock,
   sessionSecret: config.sessionSecret,
+  secureCookies: config.secureCookies,
   logger: true,
 });
 

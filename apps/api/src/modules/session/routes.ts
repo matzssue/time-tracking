@@ -4,7 +4,7 @@ import { currentUserOf, endSession, startSession } from "../../auth/session";
 import type { Database } from "../../db/client";
 import { ensureUserExists, listLoginUsers } from "./service";
 
-export function sessionRoutes(db: Database): FastifyPluginCallbackZod {
+export function sessionRoutes(db: Database, secureCookies: boolean): FastifyPluginCallbackZod {
   return (app, _options, done) => {
     app.get(
       "/api/auth/users",
@@ -17,7 +17,7 @@ export function sessionRoutes(db: Database): FastifyPluginCallbackZod {
       { config: { isPublic: true }, schema: { body: loginRequestSchema } },
       async (request, reply) => {
         await ensureUserExists(db, request.body.userId);
-        startSession(reply, request.body.userId);
+        startSession(reply, request.body.userId, secureCookies);
         return reply.status(204).send();
       },
     );

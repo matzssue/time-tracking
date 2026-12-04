@@ -43,7 +43,7 @@ describe("GET /api/auth/users", () => {
 });
 
 describe("POST /api/auth/login", () => {
-  it("answers 204 and sets a signed, httpOnly, lax session cookie", async () => {
+  it("answers 204 and sets a signed, httpOnly, lax session cookie that lasts 7 days", async () => {
     const { anna } = await createTeam(db);
 
     const response = await app.inject({
@@ -54,7 +54,13 @@ describe("POST /api/auth/login", () => {
 
     expect(response.statusCode).toBe(204);
     expect(response.cookies).toEqual([
-      expect.objectContaining({ name: "session", path: "/", httpOnly: true, sameSite: "Lax" }),
+      expect.objectContaining({
+        name: "session",
+        path: "/",
+        httpOnly: true,
+        sameSite: "Lax",
+        maxAge: 604800,
+      }),
     ]);
     const [sessionCookie] = response.cookies;
     expect(sessionCookie?.value).not.toBe(anna.id);

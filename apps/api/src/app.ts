@@ -20,6 +20,7 @@ export type AppDependencies = {
   db: Database;
   clock: Clock;
   sessionSecret: string;
+  secureCookies: boolean;
   logger?: boolean;
 };
 
@@ -36,7 +37,7 @@ export function buildApp(dependencies: AppDependencies): FastifyInstance {
   app.addHook("onRequest", loadCurrentUser(dependencies.db));
 
   void app.register(healthRoutes(dependencies.db));
-  void app.register(sessionRoutes(dependencies.db));
+  void app.register(sessionRoutes(dependencies.db, dependencies.secureCookies));
   void app.register(projectRoutes(dependencies.db));
   void app.register(teamRoutes(dependencies.db));
   void app.register(timeRecordingRoutes(dependencies.db, dependencies.clock));

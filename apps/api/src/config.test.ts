@@ -35,6 +35,11 @@ describe("loadConfig", () => {
     expect(loadConfig(environment).sessionSecret).toBe("a".repeat(32));
   });
 
+  it("turns on secure cookies only in production", () => {
+    expect(loadConfig(environment).secureCookies).toBe(false);
+    expect(loadConfig({ ...environment, NODE_ENV: "production" }).secureCookies).toBe(true);
+  });
+
   it("refuses a session secret shorter than 32 characters", () => {
     const shortSecret = { ...environment, SESSION_SECRET: "a".repeat(31) };
 
