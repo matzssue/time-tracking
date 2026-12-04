@@ -15,7 +15,8 @@
     "format": "prettier --write .",
     "db:generate": "pnpm --filter @time-tracking/api db:generate",
     "db:migrate": "pnpm --filter @time-tracking/api db:migrate",
-    "db:seed": "pnpm --filter @time-tracking/api db:seed"
+    "db:seed": "pnpm --filter @time-tracking/api db:seed",
+    "db:setup": "pnpm db:migrate && pnpm db:seed"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
