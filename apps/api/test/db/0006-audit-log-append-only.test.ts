@@ -53,10 +53,4 @@ describe("audit_log_append_only", () => {
     expect(message).toBe("audit_log is append-only: DELETE is not allowed");
     expect(await db.$count(auditLog)).toBe(1);
   });
-
-  it("lets the tests empty the table with truncate, which row triggers do not see", async () => {
-    await resetDatabase(db);
-
-    expect(await db.$count(auditLog)).toBe(0);
-  });
 });

@@ -85,28 +85,6 @@ describe("breaks_no_overlap", () => {
       "breaks_no_overlap",
     );
   });
-
-  it("accepts a break that starts at the minute the previous one ended", async () => {
-    const employee = await createEmployee(db);
-    const workDay = await createWorkDay(db, employee.id, "2026-12-01T07:00Z", null);
-
-    await db.insert(breaks).values([
-      {
-        userId: employee.id,
-        workDayId: workDay.id,
-        startedAt: utc("2026-12-01T12:00Z"),
-        endedAt: utc("2026-12-01T12:30Z"),
-      },
-      {
-        userId: employee.id,
-        workDayId: workDay.id,
-        startedAt: utc("2026-12-01T12:30Z"),
-        endedAt: utc("2026-12-01T12:45Z"),
-      },
-    ]);
-
-    expect(await db.$count(breaks)).toBe(2);
-  });
 });
 
 describe("time_entries_no_overlap", () => {

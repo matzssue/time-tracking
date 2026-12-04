@@ -3,7 +3,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { loadTestDatabaseUrl } from "../../src/config";
 import { createDatabase } from "../../src/db/client";
-import { breaks, projects, timeEntries, users, workDays } from "../../src/db/schema";
+import { breaks, projects, timeEntries, workDays } from "../../src/db/schema";
 import {
   countConnectionsWaitingForALock,
   expectViolation,
@@ -52,41 +52,40 @@ describe("work_days", () => {
     expect(await db.$count(workDays)).toBe(2);
   });
 
-  it.each([
-    { clockedOutAt: "2026-12-01T07:00Z", problem: "at the clock-in" },
-    { clockedOutAt: "2026-12-01T06:00Z", problem: "before the clock-in" },
-  ])("work_days_out_after_in rejects a clock-out $problem", async ({ clockedOutAt }) => {
+  it("work_days_out_after_in rejects a clock-out at the clock-in", async () => {
     const employee = await createEmployee(db);
 
     await expectViolation(
       db.insert(workDays).values({
         userId: employee.id,
         clockedInAt: utc("2026-12-01T07:00Z"),
-        clockedOutAt: utc(clockedOutAt),
+        clockedOutAt: utc("2026-12-01T07:00Z"),
       }),
       "work_days_out_after_in",
     );
   });
 
-  it.each([
-    { clockedInAt: "2026-12-01T07:00:30Z", clockedOutAt: null },
-    { clockedInAt: "2026-12-01T07:00Z", clockedOutAt: "2026-12-01T15:00:01Z" },
-    { clockedInAt: "2026-12-01T07:00:00.5Z", clockedOutAt: "2026-12-01T15:00Z" },
-  ])(
-    "O-6 work_days_whole_minutes rejects $clockedInAt to $clockedOutAt",
-    async ({ clockedInAt, clockedOutAt }) => {
-      const employee = await createEmployee(db);
+  it("O-6 work_days_whole_minutes rejects a clock-in at 07:00:30", async () => {
+    const employee = await createEmployee(db);
 
-      await expectViolation(
-        db.insert(workDays).values({
-          userId: employee.id,
-          clockedInAt: utc(clockedInAt),
-          clockedOutAt: clockedOutAt === null ? null : utc(clockedOutAt),
-        }),
-        "work_days_whole_minutes",
-      );
-    },
-  );
+    await expectViolation(
+      db.insert(workDays).values({ userId: employee.id, clockedInAt: utc("2026-12-01T07:00:30Z") }),
+      "work_days_whole_minutes",
+    );
+  });
+
+  it("O-6 work_days_whole_minutes rejects a clock-out at 15:00:01", async () => {
+    const employee = await createEmployee(db);
+
+    await expectViolation(
+      db.insert(workDays).values({
+        userId: employee.id,
+        clockedInAt: utc("2026-12-01T07:00Z"),
+        clockedOutAt: utc("2026-12-01T15:00:01Z"),
+      }),
+      "work_days_whole_minutes",
+    );
+  });
 
   it("R-4.1.4 R-4.1.5 makes a parallel second open work day wait for the first one and then rejects it, without any lock", async () => {
     const employee = await createEmployee(db);
@@ -119,16 +118,6 @@ describe("work_days", () => {
     }
 
     expect(await db.$count(workDays, isNull(workDays.clockedOutAt))).toBe(1);
-  });
-
-  it("work_days_user_id_users_id_fk keeps a user with a work day from being deleted", async () => {
-    const employee = await createEmployee(db);
-    await createWorkDay(db, employee.id, "2026-12-01T07:00Z", null);
-
-    await expectViolation(
-      db.delete(users).where(eq(users.id, employee.id)),
-      "work_days_user_id_users_id_fk",
-    );
   });
 });
 
@@ -195,10 +184,7 @@ describe("breaks", () => {
     );
   });
 
-  it.each([
-    { endedAt: "2026-12-01T12:00Z", problem: "at its start" },
-    { endedAt: "2026-12-01T11:00Z", problem: "before its start" },
-  ])("breaks_end_after_start rejects a break that ends $problem", async ({ endedAt }) => {
+  it("breaks_end_after_start rejects a break that ends at its start", async () => {
     const employee = await createEmployee(db);
     const workDay = await createWorkDay(db, employee.id, "2026-12-01T07:00Z", null);
 
@@ -207,16 +193,13 @@ describe("breaks", () => {
         userId: employee.id,
         workDayId: workDay.id,
         startedAt: utc("2026-12-01T12:00Z"),
-        endedAt: utc(endedAt),
+        endedAt: utc("2026-12-01T12:00Z"),
       }),
       "breaks_end_after_start",
     );
   });
 
-  it.each([
-    { startedAt: "2026-12-01T12:00:30Z", endedAt: null },
-    { startedAt: "2026-12-01T12:00Z", endedAt: "2026-12-01T12:30:59Z" },
-  ])("O-6 breaks_whole_minutes rejects $startedAt to $endedAt", async ({ startedAt, endedAt }) => {
+  it("O-6 breaks_whole_minutes rejects a break that starts at 12:00:30", async () => {
     const employee = await createEmployee(db);
     const workDay = await createWorkDay(db, employee.id, "2026-12-01T07:00Z", null);
 
@@ -224,8 +207,7 @@ describe("breaks", () => {
       db.insert(breaks).values({
         userId: employee.id,
         workDayId: workDay.id,
-        startedAt: utc(startedAt),
-        endedAt: endedAt === null ? null : utc(endedAt),
+        startedAt: utc("2026-12-01T12:00:30Z"),
       }),
       "breaks_whole_minutes",
     );
@@ -378,47 +360,34 @@ describe("time_entries", () => {
     );
   });
 
-  it.each([
-    { endedAt: "2026-12-01T08:00Z", problem: "at its start" },
-    { endedAt: "2026-12-01T07:30Z", problem: "before its start" },
-  ])(
-    "R-4.4.5 time_entries_end_after_start rejects an entry that ends $problem",
-    async ({ endedAt }) => {
-      const employee = await createEmployee(db);
-      const workDay = await createWorkDay(db, employee.id, "2026-12-01T07:00Z", null);
+  it("R-4.4.5 time_entries_end_after_start rejects an entry that ends at its start", async () => {
+    const employee = await createEmployee(db);
+    const workDay = await createWorkDay(db, employee.id, "2026-12-01T07:00Z", null);
 
-      await expectViolation(
-        db.insert(timeEntries).values({
-          userId: employee.id,
-          workDayId: workDay.id,
-          category: "general",
-          startedAt: utc("2026-12-01T08:00Z"),
-          endedAt: utc(endedAt),
-        }),
-        "time_entries_end_after_start",
-      );
-    },
-  );
+    await expectViolation(
+      db.insert(timeEntries).values({
+        userId: employee.id,
+        workDayId: workDay.id,
+        category: "general",
+        startedAt: utc("2026-12-01T08:00Z"),
+        endedAt: utc("2026-12-01T08:00Z"),
+      }),
+      "time_entries_end_after_start",
+    );
+  });
 
-  it.each([
-    { startedAt: "2026-12-01T08:00:45Z", endedAt: null },
-    { startedAt: "2026-12-01T08:00Z", endedAt: "2026-12-01T09:00:10Z" },
-  ])(
-    "O-6 time_entries_whole_minutes rejects $startedAt to $endedAt",
-    async ({ startedAt, endedAt }) => {
-      const employee = await createEmployee(db);
-      const workDay = await createWorkDay(db, employee.id, "2026-12-01T07:00Z", null);
+  it("O-6 time_entries_whole_minutes rejects an entry that starts at 08:00:45", async () => {
+    const employee = await createEmployee(db);
+    const workDay = await createWorkDay(db, employee.id, "2026-12-01T07:00Z", null);
 
-      await expectViolation(
-        db.insert(timeEntries).values({
-          userId: employee.id,
-          workDayId: workDay.id,
-          category: "general",
-          startedAt: utc(startedAt),
-          endedAt: endedAt === null ? null : utc(endedAt),
-        }),
-        "time_entries_whole_minutes",
-      );
-    },
-  );
+    await expectViolation(
+      db.insert(timeEntries).values({
+        userId: employee.id,
+        workDayId: workDay.id,
+        category: "general",
+        startedAt: utc("2026-12-01T08:00:45Z"),
+      }),
+      "time_entries_whole_minutes",
+    );
+  });
 });

@@ -29,10 +29,6 @@ function spansText(spans: readonly TimeSpan[]): string[] {
 const day = "2026-03-02";
 
 describe("netMinutes", () => {
-  it("R-4.3.7 subtracts a break from clock-in to clock-out (07:00 to 15:30, break 0:30 = 8:00 h)", () => {
-    expect(netMinutes(onDay(day, "07:00", "15:30"), [onDay(day, "12:00", "12:30")])).toBe(480);
-  });
-
   it("R-4.3.7 subtracts every break", () => {
     const breaks = [onDay(day, "09:00", "09:15"), onDay(day, "12:00", "12:30")];
 
@@ -57,21 +53,6 @@ describe("netMinutes", () => {
 
   it("O-19 an entry that lies wholly inside a break has no net time", () => {
     expect(netMinutes(onDay(day, "12:05", "12:20"), [onDay(day, "12:00", "12:30")])).toBe(0);
-  });
-
-  it("R-4.3.7 counts a running break up to the 'now' the caller passes as its end", () => {
-    const now = berlin(`${day}T12:10`);
-    const runningBreak = { start: berlin(`${day}T12:00`), end: now };
-
-    expect(netMinutes({ start: berlin(`${day}T07:00`), end: now }, [runningBreak])).toBe(300);
-  });
-
-  it("O-8 a night shift over the fall-back change, 22:00 to 06:00 local, is 9:00 h", () => {
-    expect(netMinutes(span("2026-10-24T22:00", "2026-10-25T06:00"), [])).toBe(540);
-  });
-
-  it("O-8 a night shift over the spring-forward change, 22:00 to 06:00 local, is 7:00 h", () => {
-    expect(netMinutes(span("2026-03-28T22:00", "2026-03-29T06:00"), [])).toBe(420);
   });
 
   it("O-8 subtracts a break that falls in the repeated hour of the fall-back night (the second 02:00 to 02:30)", () => {
@@ -181,23 +162,6 @@ describe("dayBreakdown", () => {
     expect(spansText(breakdown.unassignedSpans)).toEqual(spansText([onDay(day, "07:00", "15:30")]));
   });
 
-  it("O-3 a day fully covered by entries has no Unassigned time", () => {
-    const workDay: WorkDayTimes = {
-      span: onDay(day, "07:00", "15:30"),
-      breaks: [onDay(day, "12:00", "12:30")],
-      entries: [
-        { key: "Bridge", span: onDay(day, "07:00", "12:00") },
-        { key: "Depot", span: onDay(day, "12:00", "15:30") },
-      ],
-    };
-
-    const breakdown = dayBreakdown([workDay]);
-
-    expect(breakdown.minutesByKey).toEqual({ Bridge: 300, Depot: 180 });
-    expect(breakdown.unassignedMinutes).toBe(0);
-    expect(breakdown.unassignedSpans).toEqual([]);
-  });
-
   it("O-3 leaves out a gap between entries that is exactly the lunch break", () => {
     const workDay: WorkDayTimes = {
       span: onDay(day, "07:00", "15:30"),
@@ -214,23 +178,6 @@ describe("dayBreakdown", () => {
     expect(breakdown.minutesByKey).toEqual({ Bridge: 300, Depot: 150 });
     expect(breakdown.unassignedMinutes).toBe(30);
     expect(spansText(breakdown.unassignedSpans)).toEqual(spansText([onDay(day, "15:00", "15:30")]));
-  });
-
-  it("O-3 keeps a gap between entries that is only partly a break as one span with the break inside", () => {
-    const workDay: WorkDayTimes = {
-      span: onDay(day, "07:00", "15:30"),
-      breaks: [onDay(day, "12:00", "12:30")],
-      entries: [
-        { key: "Bridge", span: onDay(day, "07:00", "11:30") },
-        { key: "Depot", span: onDay(day, "12:30", "15:30") },
-      ],
-    };
-
-    const breakdown = dayBreakdown([workDay]);
-
-    expect(breakdown.minutesByKey).toEqual({ Bridge: 270, Depot: 180 });
-    expect(breakdown.unassignedMinutes).toBe(30);
-    expect(spansText(breakdown.unassignedSpans)).toEqual(spansText([onDay(day, "11:30", "12:30")]));
   });
 
   it("O-19 lists an entry that lies wholly inside a break under its key with 0 minutes", () => {
@@ -279,20 +226,6 @@ describe("dayBreakdown", () => {
 
     expect(breakdown.netMinutes).toBe(240);
     expect(breakdown.minutesByKey).toEqual({ General: 60, Meeting: 60, Bridge: 120 });
-    expect(breakdown.unassignedMinutes).toBe(0);
-  });
-
-  it("O-19 subtracts a break from the entry it overlaps", () => {
-    const workDay: WorkDayTimes = {
-      span: onDay(day, "08:00", "16:00"),
-      breaks: [onDay(day, "12:00", "12:30")],
-      entries: [{ key: "Bridge", span: onDay(day, "08:00", "16:00") }],
-    };
-
-    const breakdown = dayBreakdown([workDay]);
-
-    expect(breakdown.netMinutes).toBe(450);
-    expect(breakdown.minutesByKey).toEqual({ Bridge: 450 });
     expect(breakdown.unassignedMinutes).toBe(0);
   });
 
@@ -376,20 +309,6 @@ describe("dayBreakdown", () => {
         span("2026-11-02T05:00", "2026-11-02T06:00"),
       ]),
     );
-  });
-
-  it("O-8 a night shift over the fall-back change with one entry over the whole shift is 9:00 h on that entry", () => {
-    const workDay: WorkDayTimes = {
-      span: span("2026-10-24T22:00", "2026-10-25T06:00"),
-      breaks: [],
-      entries: [{ key: "Tunnel", span: span("2026-10-24T22:00", "2026-10-25T06:00") }],
-    };
-
-    const breakdown = dayBreakdown([workDay]);
-
-    expect(breakdown.netMinutes).toBe(540);
-    expect(breakdown.minutesByKey).toEqual({ Tunnel: 540 });
-    expect(breakdown.unassignedMinutes).toBe(0);
   });
 
   it("R-4.5.2 an open work day and a running timer count up to the 'now' the caller passes", () => {

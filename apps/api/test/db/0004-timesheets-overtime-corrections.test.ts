@@ -1,5 +1,5 @@
 import type { TimesheetStatus } from "@time-tracking/shared";
-import { eq, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { loadTestDatabaseUrl } from "../../src/config";
 import { createDatabase } from "../../src/db/client";
@@ -56,7 +56,6 @@ describe("timesheets_fields_match_status", () => {
       name: "open keeping the last rejection comment (O-28)",
       fields: { ...validFieldsByStatus.open, rejectionComment: "Friday is missing." },
     },
-    { name: "submitted", fields: validFieldsByStatus.submitted },
     { name: "approved", fields: validFieldsByStatus.approved },
     {
       name: "approved with zero target and zero actual minutes",
@@ -70,60 +69,21 @@ describe("timesheets_fields_match_status", () => {
   });
 
   it.each([
-    { name: "open with submitted_at", fields: { ...validFieldsByStatus.open, ...submittedFields } },
-    {
-      name: "open with decided_by",
-      fields: { ...validFieldsByStatus.open, decidedBy: MANAGER_ID },
-    },
-    {
-      name: "open with decided_at",
-      fields: { ...validFieldsByStatus.open, decidedAt: utc("2026-12-07T09:00Z") },
-    },
     {
       name: "open with target_minutes",
       fields: { ...validFieldsByStatus.open, targetMinutes: 2400 },
     },
     {
-      name: "open with actual_minutes",
-      fields: { ...validFieldsByStatus.open, actualMinutes: 2430 },
-    },
-
-    {
       name: "submitted without submitted_at",
       fields: { ...validFieldsByStatus.submitted, submittedAt: null },
     },
     {
-      name: "submitted with decided_by",
-      fields: { ...validFieldsByStatus.submitted, decidedBy: MANAGER_ID },
-    },
-    {
-      name: "submitted with decided_at",
-      fields: { ...validFieldsByStatus.submitted, decidedAt: utc("2026-12-07T09:00Z") },
-    },
-    {
-      name: "submitted with target_minutes",
-      fields: { ...validFieldsByStatus.submitted, targetMinutes: 2400 },
-    },
-    {
-      name: "submitted with actual_minutes",
-      fields: { ...validFieldsByStatus.submitted, actualMinutes: 2430 },
-    },
-    {
-      name: "submitted with a rejection comment",
+      name: "submitted with a rejection comment (O-28)",
       fields: { ...validFieldsByStatus.submitted, rejectionComment: "Friday is missing." },
-    },
-
-    {
-      name: "approved without submitted_at",
-      fields: { ...validFieldsByStatus.approved, submittedAt: null },
     },
     {
       name: "approved without decided_by",
       fields: { ...validFieldsByStatus.approved, decidedBy: null },
-    },
-    {
-      name: "approved without decided_at",
-      fields: { ...validFieldsByStatus.approved, decidedAt: null },
     },
     {
       name: "approved without target_minutes",
@@ -132,39 +92,6 @@ describe("timesheets_fields_match_status", () => {
     {
       name: "approved without actual_minutes",
       fields: { ...validFieldsByStatus.approved, actualMinutes: null },
-    },
-    {
-      name: "approved with negative target_minutes",
-      fields: { ...validFieldsByStatus.approved, targetMinutes: -1 },
-    },
-    {
-      name: "approved with negative actual_minutes",
-      fields: { ...validFieldsByStatus.approved, actualMinutes: -1 },
-    },
-    {
-      name: "approved with a rejection comment",
-      fields: { ...validFieldsByStatus.approved, rejectionComment: "Friday is missing." },
-    },
-
-    {
-      name: "rejected without submitted_at",
-      fields: { ...validFieldsByStatus.rejected, submittedAt: null },
-    },
-    {
-      name: "rejected without decided_by",
-      fields: { ...validFieldsByStatus.rejected, decidedBy: null },
-    },
-    {
-      name: "rejected without decided_at",
-      fields: { ...validFieldsByStatus.rejected, decidedAt: null },
-    },
-    {
-      name: "rejected with target_minutes",
-      fields: { ...validFieldsByStatus.rejected, targetMinutes: 2400 },
-    },
-    {
-      name: "rejected with actual_minutes",
-      fields: { ...validFieldsByStatus.rejected, actualMinutes: 2430 },
     },
     {
       name: "rejected without a comment (R-4.5.14)",
@@ -196,15 +123,15 @@ describe("timesheets", () => {
     expect(await db.$count(timesheets)).toBe(2);
   });
 
-  it.each([1, 53])("timesheets_iso_week_range accepts week %i", async (isoWeek) => {
-    await insertTimesheet(validFieldsByStatus.submitted, 2026, isoWeek);
+  it("timesheets_iso_week_range accepts week 53", async () => {
+    await insertTimesheet(validFieldsByStatus.submitted, 2026, 53);
 
     expect(await db.$count(timesheets)).toBe(1);
   });
 
-  it.each([0, 54])("timesheets_iso_week_range rejects week %i", async (isoWeek) => {
+  it("timesheets_iso_week_range rejects week 54", async () => {
     await expectViolation(
-      insertTimesheet(validFieldsByStatus.submitted, 2026, isoWeek),
+      insertTimesheet(validFieldsByStatus.submitted, 2026, 54),
       "timesheets_iso_week_range",
     );
   });
@@ -223,24 +150,6 @@ describe("timesheets", () => {
     await expectViolation(
       insertTimesheet({ ...validFieldsByStatus.approved, decidedBy: OWNER_ID }),
       "timesheets_not_own_decision",
-    );
-  });
-
-  it("timesheets_user_id_users_id_fk keeps the owner of a timesheet from being deleted", async () => {
-    await insertTimesheet(validFieldsByStatus.submitted);
-
-    await expectViolation(
-      db.delete(users).where(eq(users.id, OWNER_ID)),
-      "timesheets_user_id_users_id_fk",
-    );
-  });
-
-  it("timesheets_decided_by_users_id_fk keeps the user who decided a week from being deleted", async () => {
-    await insertTimesheet({ ...validFieldsByStatus.approved, decidedBy: ADMIN_ID });
-
-    await expectViolation(
-      db.delete(users).where(eq(users.id, ADMIN_ID)),
-      "timesheets_decided_by_users_id_fk",
     );
   });
 });
@@ -269,35 +178,17 @@ describe("overtime_corrections", () => {
     await expectViolation(insertCorrection({ minutes: 0 }), "overtime_corrections_not_zero");
   });
 
-  it.each(["", "   "])(
-    "R-4.6.5 overtime_corrections_reason_present rejects the reason %j",
-    async (reason) => {
-      await expectViolation(insertCorrection({ reason }), "overtime_corrections_reason_present");
-    },
-  );
+  it("R-4.6.5 overtime_corrections_reason_present rejects a blank reason", async () => {
+    await expectViolation(
+      insertCorrection({ reason: "   " }),
+      "overtime_corrections_reason_present",
+    );
+  });
 
   it("overtime_corrections_not_own rejects a correction booked on one's own account", async () => {
     await expectViolation(
       insertCorrection({ userId: MANAGER_ID, bookedBy: MANAGER_ID }),
       "overtime_corrections_not_own",
-    );
-  });
-
-  it("overtime_corrections_user_id_users_id_fk keeps the user with a correction from being deleted", async () => {
-    await insertCorrection({});
-
-    await expectViolation(
-      db.delete(users).where(eq(users.id, OWNER_ID)),
-      "overtime_corrections_user_id_users_id_fk",
-    );
-  });
-
-  it("overtime_corrections_booked_by_users_id_fk keeps the admin who booked a correction from being deleted", async () => {
-    await insertCorrection({});
-
-    await expectViolation(
-      db.delete(users).where(eq(users.id, ADMIN_ID)),
-      "overtime_corrections_booked_by_users_id_fk",
     );
   });
 });

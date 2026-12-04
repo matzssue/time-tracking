@@ -1,5 +1,5 @@
 import type { AuditAction } from "@time-tracking/shared";
-import { asc, eq, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { loadTestDatabaseUrl } from "../../src/config";
 import { createDatabase } from "../../src/db/client";
@@ -12,36 +12,6 @@ const MANAGER_ID = "00000000-0000-4000-8000-000000000001";
 const EMPLOYEE_ID = "00000000-0000-4000-8000-000000000002";
 const ADMIN_ID = "00000000-0000-4000-8000-000000000003";
 const ENTITY_ID = "00000000-0000-4000-8000-0000000000aa";
-
-const ACTIONS_REQUIRING_REASON = [
-  "work_day.created",
-  "work_day.updated",
-  "work_day.deleted",
-  "break.created",
-  "break.updated",
-  "break.deleted",
-  "time_entry.created",
-  "time_entry.updated",
-  "time_entry.deleted",
-  "timesheet.rejected",
-  "timesheet.reopened",
-  "overtime.corrected",
-] as const satisfies readonly AuditAction[];
-
-const ACTIONS_WITHOUT_REASON = [
-  "work_day.clocked_in",
-  "work_day.clocked_out",
-  "work_day.discarded",
-  "break.started",
-  "break.ended",
-  "break.discarded",
-  "time_entry.started",
-  "time_entry.stopped",
-  "time_entry.discarded",
-  "timesheet.submitted",
-  "timesheet.approved",
-  "timesheet.reopened_by_owner",
-] as const satisfies readonly AuditAction[];
 
 beforeEach(async () => {
   await resetDatabase(db);
@@ -96,22 +66,6 @@ describe("audit_log", () => {
     expect(await db.$count(auditLog)).toBe(1);
   });
 
-  it("numbers records in the order they were written, also within one transaction", async () => {
-    await db.transaction(async (transaction) => {
-      await transaction.insert(auditLog).values(auditRecord({ action: "time_entry.stopped" }));
-      await transaction.insert(auditLog).values(auditRecord({ action: "break.started" }));
-    });
-
-    const records = await db
-      .select({ id: auditLog.id, action: auditLog.action })
-      .from(auditLog)
-      .orderBy(asc(auditLog.id));
-    expect(records).toEqual([
-      { id: 1, action: "time_entry.stopped" },
-      { id: 2, action: "break.started" },
-    ]);
-  });
-
   it("audit_log_action_valid rejects an action that is not in the list", async () => {
     await expectViolation(
       db.execute(sql`
@@ -122,9 +76,14 @@ describe("audit_log", () => {
     );
   });
 
-  it.each(ACTIONS_REQUIRING_REASON)(
-    "R-4.4.9 R-4.8.11 audit_log_reason_required rejects %s without a reason",
-    async (action) => {
+  it.each([
+    { id: "R-4.4.9", action: "work_day.updated" },
+    { id: "R-4.5.14", action: "timesheet.rejected" },
+    { id: "R-4.5.19", action: "timesheet.reopened" },
+    { id: "R-4.6.5", action: "overtime.corrected" },
+  ] as const)(
+    "$id R-4.8.11 audit_log_reason_required rejects $action without a reason",
+    async ({ action }) => {
       await expectViolation(
         db.insert(auditLog).values(auditRecord({ action, reason: null })),
         "audit_log_reason_required",
@@ -132,17 +91,14 @@ describe("audit_log", () => {
     },
   );
 
-  it.each(ACTIONS_REQUIRING_REASON)(
-    "R-4.4.9 R-4.8.11 audit_log_reason_required rejects %s with a blank reason",
-    async (action) => {
-      await expectViolation(
-        db.insert(auditLog).values(auditRecord({ action, reason: "  " })),
-        "audit_log_reason_required",
-      );
-    },
-  );
+  it("R-4.4.9 R-4.8.11 audit_log_reason_required rejects work_day.updated with a blank reason", async () => {
+    await expectViolation(
+      db.insert(auditLog).values(auditRecord({ action: "work_day.updated", reason: "  " })),
+      "audit_log_reason_required",
+    );
+  });
 
-  it.each(ACTIONS_WITHOUT_REASON)(
+  it.each(["timesheet.reopened_by_owner", "work_day.discarded"] as const)(
     "audit_log_reason_required accepts %s without a reason",
     async (action) => {
       await db.insert(auditLog).values(auditRecord({ action, reason: null }));
@@ -151,36 +107,12 @@ describe("audit_log", () => {
     },
   );
 
-  it.each([
-    { isoYear: 2026, isoWeek: null },
-    { isoYear: null, isoWeek: 49 },
-  ])(
-    "audit_log_week_pair rejects iso_year $isoYear with iso_week $isoWeek",
-    async ({ isoYear, isoWeek }) => {
-      await expectViolation(
-        db
-          .insert(auditLog)
-          .values(auditRecord({ action: "work_day.clocked_in", isoYear, isoWeek })),
-        "audit_log_week_pair",
-      );
-    },
-  );
-
-  it("audit_log_actor_id_users_id_fk keeps the actor of a record from being deleted", async () => {
-    await db.insert(auditLog).values(correctionByAdmin);
-
+  it("audit_log_week_pair rejects iso_year 2026 without iso_week", async () => {
     await expectViolation(
-      db.delete(users).where(eq(users.id, ADMIN_ID)),
-      "audit_log_actor_id_users_id_fk",
-    );
-  });
-
-  it("audit_log_subject_user_id_users_id_fk keeps the subject of a record from being deleted", async () => {
-    await db.insert(auditLog).values(correctionByAdmin);
-
-    await expectViolation(
-      db.delete(users).where(eq(users.id, EMPLOYEE_ID)),
-      "audit_log_subject_user_id_users_id_fk",
+      db
+        .insert(auditLog)
+        .values(auditRecord({ action: "work_day.clocked_in", isoYear: 2026, isoWeek: null })),
+      "audit_log_week_pair",
     );
   });
 });

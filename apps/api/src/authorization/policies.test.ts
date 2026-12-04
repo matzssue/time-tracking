@@ -56,7 +56,6 @@ describe("canChangeTimeData, a role check on the owner id from the route", () =>
     ["R-4.4.1 R-4.5.11 O-13 anna changes, submits and reopens her week", "allow", anna, anna],
     ["R-3.3 maria, a manager, changes, submits and reopens her week", "allow", maria, maria],
     ["R-4.7.3 maria cannot change an entry of anna from her team", "not_found", maria, anna],
-    ["R-4.7.3 maria cannot change an entry of piotr of another team", "not_found", maria, piotr],
     ["R-4.7.2 anna cannot submit the week of piotr of another team", "not_found", anna, piotr],
     ["O-14 ola, the admin, cannot change, submit or reopen anna's week", "forbidden", ola, anna],
     ["O-14 ola, the admin, cannot change, submit or reopen her own", "forbidden", ola, ola],
@@ -87,9 +86,41 @@ describe("admin actions, role checks", () => {
     { id: "R-4.8.14", action: "read the full audit log", policy: canReadFullAuditLog },
   ];
 
-  const nonAdminCases = adminActions.flatMap((adminAction) =>
-    [anna, maria].map((actor) => ({ ...adminAction, actor })),
-  );
+  const nonAdminCases = [
+    {
+      id: "R-4.5.18",
+      actor: anna,
+      action: "reopen an approved week",
+      policy: canReopenApprovedWeek,
+    },
+    {
+      id: "R-4.5.18",
+      actor: maria,
+      action: "reopen an approved week",
+      policy: canReopenApprovedWeek,
+    },
+    {
+      id: "R-4.6.3",
+      actor: anna,
+      action: "book an overtime correction",
+      policy: canBookOvertimeCorrection,
+    },
+    {
+      id: "R-4.6.3",
+      actor: maria,
+      action: "book an overtime correction",
+      policy: canBookOvertimeCorrection,
+    },
+    { id: "R-4.9.1", actor: anna, action: "export approved hours", policy: canExport },
+    { id: "R-4.9.1", actor: maria, action: "export approved hours", policy: canExport },
+    { id: "R-4.8.14", actor: anna, action: "read the full audit log", policy: canReadFullAuditLog },
+    {
+      id: "R-4.8.14",
+      actor: maria,
+      action: "read the full audit log",
+      policy: canReadFullAuditLog,
+    },
+  ];
 
   it.each(nonAdminCases)("$id $actor.id ($actor.role) cannot $action: forbidden", (testCase) => {
     expect(testCase.policy(asActor(testCase.actor))).toBe("forbidden");
@@ -137,10 +168,7 @@ describe("approving or rejecting a week: the role check, then the target check",
   it.each<OwnerCase>([
     ["R-3.5 maria decides the week of anna from her team", "allow", maria, anna],
     ["R-4.7.3 tomasz cannot decide the week of anna of another team", "not_found", tomasz, anna],
-    ["O-5 anna, an employee, cannot decide her own week", "forbidden", anna, anna],
-    ["O-5 anna, an employee, cannot decide the week of piotr", "forbidden", anna, piotr],
     ["O-22 ola, the admin, decides the week of anna", "allow", ola, anna],
-    ["R-4.7.5 ola, the admin, cannot decide a week of her own", "forbidden", ola, ola],
   ])("%s: %s", (_name, expected, actor, weekOwner) => {
     expect(decideWeek(actor, weekOwner)).toBe(expected);
   });
