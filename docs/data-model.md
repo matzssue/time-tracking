@@ -370,7 +370,7 @@ Net time of a day = the sum over the work days starting on that date of (clock-o
 - The lock protects the rules that span tables: "a running timer needs an open work day", "inside its work day", "week not locked", "approval totals match the data". The single-table rules hold even without the lock (partial unique indexes, exclusions, checks).
 - The error mapping turns `40P01` (deadlock) and `40001` (serialization failure) into 409, so a rare race gives "try again" and not 500.
 - Reads that need several queries to agree (week view, team detail, CSV export) run in `db.transaction(fn, { isolationLevel: "repeatable read", accessMode: "read only" })`. They see one snapshot, so a reopen in the middle of an export cannot mix two states.
-- Tests: two parallel clock-in requests give one 201 and one 409 (API level). Two separate connections that insert open work days directly, without the lock, give exactly one success (database level, pool of at least 2).
+- Tests: two parallel clock-in requests give one 200 and one 409 (API level). Two separate connections that insert open work days directly, without the lock, give exactly one success (database level, pool of at least 2).
 
 ## Flows
 

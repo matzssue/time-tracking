@@ -57,7 +57,43 @@ type Today = {
   runningBreak: Break | null;
   netMinutes: number;             // net time of the open work day so far, 0 when clocked out
 };
+
+type WeekDay = {
+  date: string;                    // YYYY-MM-DD, Monday to Sunday
+  workDays: { workDay: WorkDay; breaks: Break[]; entries: TimeEntry[] }[];
+  netMinutes: number;              // work days that start on this date (O-24)
+  targetMinutes: number;
+};
+type TimesheetWeek = {
+  userId: string;
+  isoYear: number;
+  isoWeek: number;
+  status: "open" | "submitted" | "approved" | "rejected";
+  submittedAt: string | null;
+  decidedAt: string | null;
+  rejectionComment: string | null;
+  days: WeekDay[];                 // always seven
+  totalsByProject: { projectId: string | null; category: "general" | "meeting" | null; minutes: number }[];
+  unassignedMinutes: number;
+  targetMinutes: number;           // the saved value once approved
+  actualMinutes: number;           // net time of the week; the saved value once approved
+  differenceMinutes: number;       // actual − target
+  manualChanges: AuditRecord[];    // created, updated and deleted records of this week, oldest first
+};
+type AuditRecord = {
+  id: number;
+  occurredAt: string;
+  actor: { id: string; name: string };
+  action: string;                  // for example "time_entry.updated"
+  entityId: string;
+  oldValue: unknown;
+  newValue: unknown;
+  reason: string | null;
+};
+type SubmittedWeek = { userId: string; userName: string; isoYear: number; isoWeek: number; submittedAt: string };
 ```
+
+Every week action (`submit`, `approve`, `reject`, `reopen`, `reopen-rejected`) returns `200` with the new `TimesheetWeek`. `GET /timesheets?status=submitted` returns `SubmittedWeek[]`, oldest submit first.
 
 Instants are ISO strings in UTC (`2026-12-01T07:00:00.000Z`).
 

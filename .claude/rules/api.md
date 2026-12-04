@@ -71,7 +71,7 @@ Errors have one shape: `{ "error": { "code": "WEEK_LOCKED", "message": "..." } }
 - Timesheet transitions are compare-and-set: `update ... where id = $1 and status = 'submitted'`. Zero rows updated means 409.
 - Nothing is written on GET. A week with no timesheet row is open.
 - Reads that need several queries to agree (week view, team detail, CSV export) run in a read-only repeatable read transaction: `db.transaction(fn, { isolationLevel: "repeatable read", accessMode: "read only" })`.
-- The database constraints stay as the final guarantee. Two concurrency tests prove it. At API level, two parallel clock-ins give one 201 and one 409. At database level, two separate connections insert open work days without the lock and exactly one succeeds.
+- The database constraints stay as the final guarantee. Two concurrency tests prove it. At API level, two parallel clock-ins give one 200 and one 409. At database level, two separate connections insert open work days without the lock and exactly one succeeds.
 - Switching the timer: stop the running one (update) before inserting the new one, in the same transaction.
 
 ## Time
