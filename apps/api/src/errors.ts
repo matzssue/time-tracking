@@ -14,8 +14,15 @@ const errorDefinitions = {
     message: "The same data was changed at the same time. Try again.",
   },
   ALREADY_CLOCKED_IN: { statusCode: 409, message: "You are already clocked in." },
+  NOT_CLOCKED_IN: { statusCode: 409, message: "Clock in first." },
   TIMER_ALREADY_RUNNING: { statusCode: 409, message: "A timer is already running." },
+  NO_RUNNING_TIMER: { statusCode: 409, message: "No timer is running." },
   BREAK_ALREADY_RUNNING: { statusCode: 409, message: "A break is already running." },
+  NO_RUNNING_BREAK: { statusCode: 409, message: "No break is running." },
+  WEEK_LOCKED: {
+    statusCode: 409,
+    message: "This week is not open, so its time cannot be changed.",
+  },
   TIME_OVERLAP: {
     statusCode: 409,
     message: "The time overlaps another record that is already saved.",
@@ -38,6 +45,7 @@ const errorCodeBySqlState: Partial<Record<string, ErrorCode>> = {
   "23505": "CONFLICT",
   "23P01": "CONFLICT",
   "23503": "CONFLICT",
+  "23001": "CONFLICT",
   "23514": "VALIDATION_FAILED",
   "40P01": "CONCURRENT_CHANGE",
   "40001": "CONCURRENT_CHANGE",

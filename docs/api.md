@@ -38,6 +38,8 @@ An admin gets 403 on every route in this section.
 
 Every action returns the new state of the day, so the screen redraws from one answer. Every instant comes from the injected clock, cut to the minute. A row that would end in the minute it started is deleted and logged as `discarded`, so it simply disappears from `Today`. The week that is checked for `WEEK_LOCKED` is the week of the open work day (O-24), or for a clock-in the week of the clock-in date.
 
+Clock-out, timer stop and break end never check the week: an open work day keeps its week open, because a week with an open work day cannot be submitted (O-12).
+
 ## Shapes
 
 ```ts

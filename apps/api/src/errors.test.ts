@@ -91,6 +91,7 @@ describe("error handler", () => {
     { postgresCode: "23505", constraint: "unique", statusCode: 409, code: "CONFLICT" },
     { postgresCode: "23P01", constraint: "exclusion", statusCode: 409, code: "CONFLICT" },
     { postgresCode: "23503", constraint: "foreign key", statusCode: 409, code: "CONFLICT" },
+    { postgresCode: "23001", constraint: "restricted delete", statusCode: 409, code: "CONFLICT" },
     { postgresCode: "23514", constraint: "check", statusCode: 400, code: "VALIDATION_FAILED" },
   ])(
     "maps a $constraint violation ($postgresCode) wrapped by Drizzle to $statusCode",
