@@ -40,7 +40,7 @@ export function WeekDay({
             hasRowActions ? "week-day__table week-day__table--editable" : "week-day__table"
           }
         >
-          <colgroup>
+          <colgroup className="week-day__columns">
             <col className="week-day__column--label" />
             <col className="week-day__column--time" />
             <col className="week-day__column--duration" />
@@ -53,7 +53,11 @@ export function WeekDay({
               <th scope="col" className="week-day__duration">
                 Net
               </th>
-              {hasRowActions && <th scope="col">Changes</th>}
+              {hasRowActions && (
+                <th scope="col" className="week-day__changes-heading">
+                  Changes
+                </th>
+              )}
             </tr>
           </thead>
           <tbody className="week-day__body">

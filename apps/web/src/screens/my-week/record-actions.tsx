@@ -129,57 +129,52 @@ export function RecordActions({
     }
   }
 
-  function renderChangeButtons(): ReactElement {
-    if (row.isRunning) {
-      return <p className="record-actions__note">{runningNotes[record.kind]}</p>;
-    }
-    return (
-      <>
-        <Button
-          onClick={() => {
-            setOpenForm("edit");
-          }}
-        >
-          Edit
-        </Button>
-        {canDelete(record) ? (
-          <Button
-            variant="danger"
-            onClick={() => {
-              setOpenForm("delete");
-            }}
-          >
-            Delete
-          </Button>
-        ) : (
-          <p className="record-actions__note">
-            To delete this work day, delete its breaks and entries first.
-          </p>
-        )}
-      </>
-    );
-  }
+  const canChange = !row.isRunning;
+  const canAddToWorkDay = record.kind === "work-day";
 
   return (
     <div className="record-actions">
-      {renderChangeButtons()}
-      {record.kind === "work-day" && (
-        <>
-          <Button
-            onClick={() => {
-              setOpenForm("add-break");
-            }}
-          >
-            Add break
-          </Button>
-          <Button
-            onClick={() => {
-              setOpenForm("add-entry");
-            }}
-          >
-            Add entry
-          </Button>
-        </>
+      {row.isRunning && <p className="record-actions__note">{runningNotes[record.kind]}</p>}
+      {(canChange || canAddToWorkDay) && (
+        <div className="record-actions__buttons">
+          {canChange && (
+            <Button
+              onClick={() => {
+                setOpenForm("edit");
+              }}
+            >
+              Edit
+            </Button>
+          )}
+          {canChange && canDelete(record) && (
+            <Button
+              variant="danger"
+              onClick={() => {
+                setOpenForm("delete");
+              }}
+            >
+              Delete
+            </Button>
+          )}
+          {canAddToWorkDay && (
+            <>
+              <Button
+                onClick={() => {
+                  setOpenForm("add-break");
+                }}
+              >
+                Add break
+              </Button>
+              <Button
+                onClick={() => {
+                  setOpenForm("add-entry");
+                }}
+              >
+                Add entry
+              </Button>
+            </>
+          )}
+        </div>
       )}
       {openForm !== null && renderForm(openForm)}
     </div>

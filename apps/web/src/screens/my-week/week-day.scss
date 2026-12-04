@@ -37,14 +37,25 @@
   font-size: var(--font-size-sm);
 }
 
+// On the phone the table and its body are blocks, so every row is a full-width grid.
 .week-day__table {
+  display: block;
   width: 100%;
   margin-top: var(--space-2);
   border-collapse: collapse;
   font-size: var(--font-size-sm);
 
   @include breakpoints.wide {
+    display: table;
     table-layout: fixed;
+  }
+}
+
+.week-day__columns {
+  display: none;
+
+  @include breakpoints.wide {
+    display: table-column-group;
   }
 }
 
@@ -135,6 +146,10 @@
 
 .week-day__column--actions {
   width: 40%;
+}
+
+.week-day__changes-heading {
+  padding-left: var(--space-3);
 }
 
 .week-day__actions {

@@ -1,24 +1,35 @@
 @use "../../styles/breakpoints";
 
 .record-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-2);
-
-  @include breakpoints.wide {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
 }
 
 .record-actions__note {
-  grid-column: 1 / -1;
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 
   @include breakpoints.wide {
-    align-self: center;
+    text-align: right;
+  }
+}
+
+.record-actions__buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  white-space: nowrap;
+
+  // An odd last button would leave a gap next to it, so it takes the whole row.
+  > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  @include breakpoints.wide {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 }
