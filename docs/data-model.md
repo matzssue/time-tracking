@@ -1,6 +1,6 @@
 # Data model
 
-PostgreSQL 18, Drizzle ORM. This is the model as it will be built. Every table arrives with the feature that needs it (see the migrations plan at the end).
+PostgreSQL 18, Drizzle ORM. This is the model as built. Every table arrived with the feature that needed it (see the migrations at the end).
 
 ## Conventions
 
@@ -406,13 +406,13 @@ Pure functions in `packages/shared`:
 - Raw SQL inside `check()` and `.where()` uses the SQL column names (`clocked_out_at`), not the TypeScript ones.
 - Every generated SQL file is read before it is committed.
 
-## Migrations plan
+## Migrations
 
-Each migration comes with the feature that needs it.
+Each migration came with the feature that needed it.
 
 | Migration | Content |
 | --- | --- |
-| `0000` | `btree_gist` (exists) |
+| `0000` | `btree_gist` |
 | `0001` | users, projects, project_members, work_models |
 | `0002` | work_days, breaks, time_entries |
 | `0003` | custom: the exclusion constraints |
