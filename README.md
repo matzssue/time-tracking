@@ -196,7 +196,7 @@ The mandatory stack (Fastify, Drizzle, React, Vite, Zod, Vitest) is not listed a
 
 ## Tests
 
-`pnpm test` runs 451 tests in 48 files. The numbers are from the last run on this branch.
+`pnpm test` runs 454 tests in 48 files. The numbers are from the last run on this branch.
 
 - Unit tests for the calculations in `packages/shared/src`: day and week boundaries, clock changes, ISO week 53, targets, net time, overtime balance and `H:MM` formatting. A few unit tests also cover pure helpers in the API and the web app (CSV cells, field changes, routes, live net time).
 - Database tests in `apps/api/test/db`: one file per migration. They insert rows directly and check that the constraints reject what they must.
