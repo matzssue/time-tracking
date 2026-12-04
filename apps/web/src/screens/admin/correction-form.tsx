@@ -45,7 +45,7 @@ export function CorrectionForm({ userId, onBooked }: CorrectionFormProps): React
       <FormField
         label="Hours and minutes"
         controlId={minutesId}
-        hint="Use a sign: +1:30 adds time, -0:45 takes it away."
+        hint="Use H:MM, like 1:30 to add or -0:45 to take away."
       >
         <input
           id={minutesId}
@@ -63,7 +63,7 @@ export function CorrectionForm({ userId, onBooked }: CorrectionFormProps): React
         />
       </FormField>
       <p className="admin-section__field-error" aria-live="polite">
-        {isMinutesTextInvalid ? "Use H:MM with a sign, like +1:30. Zero is not a correction." : ""}
+        {isMinutesTextInvalid ? "Use H:MM, like 1:30 or -0:45. Zero is not a correction." : ""}
       </p>
       <ReasonField label="Reason" value={reason} onChange={setReason} />
       <div>

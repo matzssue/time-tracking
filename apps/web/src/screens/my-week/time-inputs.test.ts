@@ -1,6 +1,6 @@
 import { Temporal } from "@time-tracking/shared";
 import { describe, expect, it } from "vitest";
-import { isoTimeRangeOf } from "./time-inputs";
+import { isoTimeRangeOf, workDayTimeInputs } from "./time-inputs";
 
 describe("isoTimeRangeOf", () => {
   it("R-4.10.6 the message for a time the clock change skips names the field and the date", () => {
@@ -15,15 +15,23 @@ describe("isoTimeRangeOf", () => {
     ).toThrow("Clock-out 02:30 does not exist on Sun 29 Mar");
   });
 
-  it("R-4.4.2 keeps the saved clock-out of a work day that ends the next day when only the clock-in changes", () => {
-    const savedClockOut = { instant: "2026-12-08T06:30:00Z", localTime: "07:30" };
-
-    const range = isoTimeRangeOf(
-      { date: Temporal.PlainDate.from("2026-12-07"), time: "06:45" },
-      { label: "Clock-in", localTime: "06:45", saved: null },
-      { label: "Clock-out", localTime: "07:30", saved: savedClockOut },
+  it("R-4.4.2 O-24 works the clock-out of a night shift out again when the clock-in moves from 22:00 to 05:00", () => {
+    const { clockIn, clockOut } = workDayTimeInputs(
+      {
+        clockIn: { instant: "2026-12-08T21:00:00Z", localTime: "22:00" },
+        clockOut: { instant: "2026-12-09T05:00:00Z", localTime: "06:00" },
+      },
+      true,
+      "05:00",
+      "06:00",
     );
 
-    expect(range).toEqual({ start: "2026-12-07T05:45:00Z", end: "2026-12-08T06:30:00Z" });
+    const range = isoTimeRangeOf(
+      { date: Temporal.PlainDate.from("2026-12-08"), time: "05:00" },
+      clockIn,
+      clockOut,
+    );
+
+    expect(range).toEqual({ start: "2026-12-08T04:00:00Z", end: "2026-12-08T05:00:00Z" });
   });
 });

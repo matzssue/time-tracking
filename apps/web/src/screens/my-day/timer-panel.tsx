@@ -33,6 +33,13 @@ function startTimerRequestFor(choice: string): StartTimerRequest {
   return category === undefined ? { projectId: choice } : { category };
 }
 
+function isRunningChoice(runningEntry: TimeEntry | null, choice: string): boolean {
+  if (runningEntry === null) {
+    return false;
+  }
+  return choice === runningEntry.projectId || choice === runningEntry.category;
+}
+
 function timerStatusText(
   runningEntry: TimeEntry | null,
   projects: readonly Project[] | null,
@@ -123,7 +130,9 @@ export function TimerPanel({ today, now, projects, applyToday }: TimerPanelProps
         <Button
           isFullWidth
           onClick={handleStart}
-          disabled={choice === noChoice || timerAction.isPending}
+          disabled={
+            choice === noChoice || isRunningChoice(runningEntry, choice) || timerAction.isPending
+          }
         >
           {runningEntry === null ? "Start timer" : "Switch timer"}
         </Button>

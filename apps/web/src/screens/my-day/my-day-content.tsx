@@ -6,7 +6,7 @@ import {
   type TimesheetWeek,
   type Today,
 } from "@time-tracking/shared";
-import { useCallback, useEffect, type ReactElement } from "react";
+import { useCallback, useEffect, useRef, type ReactElement } from "react";
 import { fetchWeek } from "../../api/timesheets";
 import { useCurrentMinute } from "../../hooks/use-current-minute";
 import { useRemoteData, type RemoteDataControls } from "../../hooks/use-remote-data";
@@ -61,9 +61,15 @@ export function MyDayContent({
   const isClockedIn = today.workDay !== null;
   const currentMinute = now.epochMilliseconds;
   const refreshWeek = week.refresh;
+  const lastSeenMinute = useRef(currentMinute);
 
   // The day total under Records comes from the server, so it is reloaded once a minute while working.
+  // The first load already has the current minute, so only a later minute triggers a reload.
   useEffect(() => {
+    if (lastSeenMinute.current === currentMinute) {
+      return;
+    }
+    lastSeenMinute.current = currentMinute;
     if (isClockedIn) {
       refreshWeek();
     }

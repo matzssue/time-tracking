@@ -1,4 +1,4 @@
-import { Temporal, isAfterToday, type TimesheetWeek } from "@time-tracking/shared";
+import { Temporal, isAfterToday, localDateOf, type TimesheetWeek } from "@time-tracking/shared";
 import type { ReactElement } from "react";
 import { useCurrentMinute } from "../../hooks/use-current-minute";
 import { AddWorkDay } from "./add-work-day";
@@ -11,16 +11,24 @@ type EditableWeekDaysProps = {
   onChanged: () => void;
 };
 
-function dateRangeOf(timesheet: TimesheetWeek): DateRange {
+// R-4.4.7: time in the future is refused, so in the current week the latest date is today.
+function dateRangeOf(timesheet: TimesheetWeek, now: Temporal.Instant): DateRange {
   const firstDay = timesheet.days.at(0);
   const lastDay = timesheet.days.at(-1);
-  return { min: firstDay?.date ?? "", max: lastDay?.date ?? "" };
+  if (firstDay === undefined || lastDay === undefined) {
+    return { min: "", max: "" };
+  }
+  const isLastDayAfterToday = isAfterToday(Temporal.PlainDate.from(lastDay.date), now);
+  return {
+    min: firstDay.date,
+    max: isLastDayAfterToday ? localDateOf(now).toString() : lastDay.date,
+  };
 }
 
-// R-4.4.7: time in the future is refused, so a day after today gets no "Add work day".
+// R-4.4.7: a day after today gets no "Add work day".
 export function EditableWeekDays({ timesheet, onChanged }: EditableWeekDaysProps): ReactElement {
   const now = useCurrentMinute();
-  const dateRange = dateRangeOf(timesheet);
+  const dateRange = dateRangeOf(timesheet, now);
 
   return (
     <>

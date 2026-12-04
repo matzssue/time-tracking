@@ -1,5 +1,5 @@
 import type { IsoWeek, TimesheetWeek } from "@time-tracking/shared";
-import { useCallback, type ReactElement, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, type ReactElement, type ReactNode } from "react";
 import { fetchWeek } from "../../api/timesheets";
 import { ErrorPanel } from "../../components/error-panel/error-panel";
 import { Skeleton } from "../../components/skeleton/skeleton";
@@ -36,6 +36,10 @@ export function MyWeekScreen({ userId, week }: MyWeekScreenProps): ReactElement 
     [userId, isoYear, isoWeek],
   );
   const timesheetData = useRemoteData(loadTimesheet);
+  const requestedWeek = useRef({ userId, isoYear, isoWeek });
+  useEffect(() => {
+    requestedWeek.current = { userId, isoYear, isoWeek };
+  }, [userId, isoYear, isoWeek]);
 
   if (timesheetData.state.status === "loading") {
     return (
@@ -60,8 +64,17 @@ export function MyWeekScreen({ userId, week }: MyWeekScreenProps): ReactElement 
 
   const timesheet = timesheetData.state.data;
   const showTimesheet = timesheetData.show;
+  // The user may have moved to another week while the request ran. Its answer then stays unseen.
   const applyWeek: ApplyWeek = async (request) => {
-    showTimesheet(await request());
+    const answer = await request();
+    const current = requestedWeek.current;
+    if (
+      answer.userId === current.userId &&
+      answer.isoYear === current.isoYear &&
+      answer.isoWeek === current.isoWeek
+    ) {
+      showTimesheet(answer);
+    }
   };
 
   function renderDays(): ReactNode {

@@ -12,7 +12,7 @@ import { ChangeDialog } from "./change-dialog";
 import { parseChangeRequest } from "./parse-change-request";
 import { reasonHint } from "./reason-hint";
 import { TimeField } from "./time-field";
-import { isoTimeRangeOf, nextDayHint, savedTimeOf, type TimeInput } from "./time-inputs";
+import { isoTimeRangeOf, nextDayHint, savedTimeOf, workDayTimeInputs } from "./time-inputs";
 
 export type DateRange = { min: string; max: string };
 
@@ -48,18 +48,12 @@ export function WorkDayForm({
   const [reason, setReason] = useState("");
   const dateId = useId();
   const workDayStart = workDayStartOfInputs(dateValue, clockInTime);
-  // A new date moves both times, so the saved instants count only while the date is unchanged.
-  const isDateUnchanged = dateValue === date;
-  const clockIn: TimeInput = {
-    label: "Clock-in",
-    localTime: clockInTime,
-    saved: isDateUnchanged ? savedClockIn : null,
-  };
-  const clockOut: TimeInput = {
-    label: "Clock-out",
-    localTime: clockOutTime,
-    saved: isDateUnchanged ? savedClockOut : null,
-  };
+  const { clockIn, clockOut } = workDayTimeInputs(
+    { clockIn: savedClockIn, clockOut: savedClockOut },
+    dateValue === date,
+    clockInTime,
+    clockOutTime,
+  );
 
   async function save(): Promise<void> {
     const times = isoTimeRangeOf(

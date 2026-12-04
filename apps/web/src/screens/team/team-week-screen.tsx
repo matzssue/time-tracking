@@ -1,5 +1,5 @@
 import type { IsoWeek, TimesheetWeek, User } from "@time-tracking/shared";
-import { useCallback, type ReactElement } from "react";
+import { useCallback, useEffect, useRef, type ReactElement } from "react";
 import { fetchTeam } from "../../api/team";
 import { fetchWeek } from "../../api/timesheets";
 import { ErrorPanel } from "../../components/error-panel/error-panel";
@@ -40,6 +40,10 @@ export function TeamWeekScreen({ memberWeek, viewer }: TeamWeekScreenProps): Rea
     [userId, isoYear, isoWeek],
   );
   const weekData = useRemoteData(loadWeek);
+  const requestedWeek = useRef({ userId, isoYear, isoWeek });
+  useEffect(() => {
+    requestedWeek.current = { userId, isoYear, isoWeek };
+  }, [userId, isoYear, isoWeek]);
   const headerLinks = {
     weekHref: (otherWeek: IsoWeek) => teamWeekHash(userId, otherWeek),
     backLink: { href: "#/team", label: "Back to Team" },
@@ -67,9 +71,20 @@ export function TeamWeekScreen({ memberWeek, viewer }: TeamWeekScreenProps): Rea
   }
 
   const { timesheet, personName } = weekData.state.data;
+  // The team list leaves out the viewer, so a manager's own week takes the name from the session.
+  const ownerName = timesheet.userId === viewer.id ? viewer.name : personName;
   const showWeek = weekData.show;
+  // The user may have moved to another week while the request ran. Its answer then stays unseen.
   const applyWeek: ApplyWeek = async (request) => {
-    showWeek({ timesheet: await request(), personName });
+    const answer = await request();
+    const current = requestedWeek.current;
+    if (
+      answer.userId === current.userId &&
+      answer.isoYear === current.isoYear &&
+      answer.isoWeek === current.isoWeek
+    ) {
+      showWeek({ timesheet: answer, personName });
+    }
   };
 
   const screenClassName = weekData.isUpdating
@@ -86,7 +101,7 @@ export function TeamWeekScreen({ memberWeek, viewer }: TeamWeekScreenProps): Rea
       <WeekHeader
         week={timesheet}
         status={timesheet.status}
-        personName={personName}
+        personName={ownerName}
         {...headerLinks}
       />
       <ManualChanges changes={timesheet.manualChanges} projects={timesheet.projects} />

@@ -18,6 +18,30 @@ export function savedTimeOf(isoInstant: string | null): SavedTime | null {
   return isoInstant === null ? null : { instant: isoInstant, localTime: timeOfDayText(isoInstant) };
 }
 
+type SavedWorkDayTimes = { clockIn: SavedTime | null; clockOut: SavedTime | null };
+
+type WorkDayTimeInputs = { clockIn: TimeInput; clockOut: TimeInput };
+
+// A new date moves both times. A new clock-in moves the clock-out too: a night shift 22:00 to
+// 06:00 whose clock-in becomes 05:00 must end at 06:00 the same day, not 25 hours later.
+export function workDayTimeInputs(
+  saved: SavedWorkDayTimes,
+  isDateUnchanged: boolean,
+  clockInTime: string,
+  clockOutTime: string,
+): WorkDayTimeInputs {
+  const savedClockIn = isDateUnchanged ? saved.clockIn : null;
+  const isClockInUnchanged = savedClockIn !== null && clockInTime === savedClockIn.localTime;
+  return {
+    clockIn: { label: "Clock-in", localTime: clockInTime, saved: savedClockIn },
+    clockOut: {
+      label: "Clock-out",
+      localTime: clockOutTime,
+      saved: isClockInUnchanged ? saved.clockOut : null,
+    },
+  };
+}
+
 // An untouched field keeps its saved instant. Working it out again from "HH:MM" could move it
 // to another day, or fail for a time that happens twice on the night the clocks go back.
 function savedInstantOf({ localTime, saved }: TimeInput): string | null {
