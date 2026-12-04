@@ -2,7 +2,8 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { loadTestDatabaseUrl } from "../../src/config";
 import { createDatabase } from "../../src/db/client";
 import { auditLog } from "../../src/db/schema";
-import { createEmployee, databaseErrorOf, emptyAllTables, utc } from "./helpers";
+import { databaseErrorOf, resetDatabase, utc } from "../support/database";
+import { createEmployee } from "../support/fixtures";
 
 const db = createDatabase(loadTestDatabaseUrl());
 
@@ -10,7 +11,7 @@ const ENTITY_ID = "00000000-0000-4000-8000-0000000000aa";
 const ORIGINAL_REASON = "Forgot to clock out.";
 
 beforeEach(async () => {
-  await emptyAllTables(db);
+  await resetDatabase(db);
   const employee = await createEmployee(db);
   await db.insert(auditLog).values({
     occurredAt: utc("2026-12-01T16:00Z"),
@@ -54,7 +55,7 @@ describe("audit_log_append_only", () => {
   });
 
   it("lets the tests empty the table with truncate, which row triggers do not see", async () => {
-    await emptyAllTables(db);
+    await resetDatabase(db);
 
     expect(await db.$count(auditLog)).toBe(0);
   });

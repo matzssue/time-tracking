@@ -5,31 +5,22 @@ import { loadTestDatabaseUrl } from "../../src/config";
 import { createDatabase } from "../../src/db/client";
 import { breaks, projects, timeEntries, users, workDays } from "../../src/db/schema";
 import {
-  createEmployee,
-  createProject,
-  createWorkDay,
-  emptyAllTables,
+  countConnectionsWaitingForALock,
   expectViolation,
+  resetDatabase,
   utc,
-} from "./helpers";
+} from "../support/database";
+import { createEmployee, createProject, createWorkDay } from "../support/fixtures";
 
 const db = createDatabase(loadTestDatabaseUrl());
 
 beforeEach(async () => {
-  await emptyAllTables(db);
+  await resetDatabase(db);
 });
 
 afterAll(async () => {
   await db.$client.end();
 });
-
-async function countConnectionsWaitingForALock(): Promise<number> {
-  const result = await db.execute<{ waiting: number }>(sql`
-    select count(*)::int as waiting from pg_stat_activity
-    where datname = current_database() and wait_event_type = 'Lock'
-  `);
-  return result.rows[0]?.waiting ?? 0;
-}
 
 describe("work_days", () => {
   it("R-4.1.1 R-4.1.6 accepts a closed and then an open work day of one user", async () => {
@@ -116,7 +107,7 @@ describe("work_days", () => {
           .values({ userId: employee.id, clockedInAt: utc("2026-12-01T07:01Z") }),
         "work_days_one_open_per_user",
       );
-      await expect.poll(countConnectionsWaitingForALock).toBe(1);
+      await expect.poll(() => countConnectionsWaitingForALock(db)).toBe(1);
 
       await firstConnection.query("commit");
       await secondInsert;
@@ -244,7 +235,7 @@ describe("breaks", () => {
 describe("time_entries", () => {
   it("R-4.2.1 R-4.2.8 R-4.2.9 accepts entries on a project, on General and on Meeting", async () => {
     const employee = await createEmployee(db);
-    const project = await createProject(db);
+    const project = await createProject(db, { name: "Harbour Bridge" });
     const workDay = await createWorkDay(db, employee.id, "2026-12-01T07:00Z", null);
 
     await db.insert(timeEntries).values([
@@ -307,7 +298,7 @@ describe("time_entries", () => {
 
   it("time_entries_project_id_projects_id_fk keeps a project with booked time from being deleted", async () => {
     const employee = await createEmployee(db);
-    const project = await createProject(db);
+    const project = await createProject(db, { name: "Harbour Bridge" });
     const workDay = await createWorkDay(db, employee.id, "2026-12-01T07:00Z", null);
     await db.insert(timeEntries).values({
       userId: employee.id,
@@ -337,7 +328,7 @@ describe("time_entries", () => {
 
   it("time_entries_project_or_category rejects an entry with both a project and a category", async () => {
     const employee = await createEmployee(db);
-    const project = await createProject(db);
+    const project = await createProject(db, { name: "Harbour Bridge" });
     const workDay = await createWorkDay(db, employee.id, "2026-12-01T07:00Z", null);
 
     await expectViolation(

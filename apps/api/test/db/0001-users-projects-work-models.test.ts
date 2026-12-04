@@ -4,18 +4,13 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { loadTestDatabaseUrl } from "../../src/config";
 import { createDatabase } from "../../src/db/client";
 import { projectMembers, projects, users, workModels } from "../../src/db/schema";
-import {
-  createEmployee,
-  createManager,
-  createProject,
-  emptyAllTables,
-  expectViolation,
-} from "./helpers";
+import { expectViolation, resetDatabase } from "../support/database";
+import { createEmployee, createManager, createProject } from "../support/fixtures";
 
 const db = createDatabase(loadTestDatabaseUrl());
 
 beforeEach(async () => {
-  await emptyAllTables(db);
+  await resetDatabase(db);
 });
 
 afterAll(async () => {
@@ -94,7 +89,7 @@ describe("projects", () => {
 describe("project_members", () => {
   it("project_members_pkey makes a user a member of a project only once", async () => {
     const employee = await createEmployee(db);
-    const project = await createProject(db);
+    const project = await createProject(db, { name: "Harbour Bridge" });
     const membership = { projectId: project.id, userId: employee.id };
     await db.insert(projectMembers).values(membership);
 
@@ -103,7 +98,7 @@ describe("project_members", () => {
 
   it("project_members_project_id_projects_id_fk keeps a project with members from being deleted", async () => {
     const employee = await createEmployee(db);
-    const project = await createProject(db);
+    const project = await createProject(db, { name: "Harbour Bridge" });
     await db.insert(projectMembers).values({ projectId: project.id, userId: employee.id });
 
     await expectViolation(
@@ -114,7 +109,7 @@ describe("project_members", () => {
 
   it("project_members_user_id_users_id_fk keeps a project member from being deleted", async () => {
     const employee = await createEmployee(db);
-    const project = await createProject(db);
+    const project = await createProject(db, { name: "Harbour Bridge" });
     await db.insert(projectMembers).values({ projectId: project.id, userId: employee.id });
 
     await expectViolation(

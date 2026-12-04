@@ -5,6 +5,8 @@ import { DatabaseError } from "pg";
 const errorDefinitions = {
   VALIDATION_FAILED: { statusCode: 400, message: "The request is not valid." },
   REQUEST_REJECTED: { statusCode: 400, message: "The request could not be processed." },
+  UNAUTHENTICATED: { statusCode: 401, message: "Sign in to continue." },
+  FORBIDDEN: { statusCode: 403, message: "Your role does not allow this action." },
   NOT_FOUND: { statusCode: 404, message: "The requested resource was not found." },
   CONFLICT: { statusCode: 409, message: "The change conflicts with data that is already saved." },
   CONCURRENT_CHANGE: {

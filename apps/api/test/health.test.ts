@@ -1,16 +1,15 @@
-import { Temporal } from "@time-tracking/shared";
-import { afterAll, describe, expect, it } from "vitest";
-import { buildApp } from "../src/app";
-import { loadTestDatabaseUrl } from "../src/config";
-import { createDatabase } from "../src/db/client";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { createTestApp } from "./support/app";
+import { resetApiTest } from "./support/database";
 
-const db = createDatabase(loadTestDatabaseUrl());
-const fixedClock = { now: () => Temporal.Instant.from("2026-12-04T09:00:00Z") };
-const app = buildApp({ db, clock: fixedClock });
+const { app, db, clock } = await createTestApp();
+
+beforeEach(async () => {
+  await resetApiTest({ db, clock });
+});
 
 afterAll(async () => {
   await app.close();
-  await db.$client.end();
 });
 
 describe("GET /api/health", () => {

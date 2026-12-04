@@ -4,7 +4,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { loadTestDatabaseUrl } from "../../src/config";
 import { createDatabase } from "../../src/db/client";
 import { overtimeCorrections, timesheets, users } from "../../src/db/schema";
-import { emptyAllTables, expectViolation, utc } from "./helpers";
+import { expectViolation, resetDatabase, utc } from "../support/database";
 
 const db = createDatabase(loadTestDatabaseUrl());
 
@@ -13,7 +13,7 @@ const OWNER_ID = "00000000-0000-4000-8000-000000000002";
 const ADMIN_ID = "00000000-0000-4000-8000-000000000003";
 
 beforeEach(async () => {
-  await emptyAllTables(db);
+  await resetDatabase(db);
   await db.insert(users).values([
     { id: MANAGER_ID, name: "Manager", role: "manager" },
     { id: OWNER_ID, name: "Owner", role: "employee", managerId: MANAGER_ID },

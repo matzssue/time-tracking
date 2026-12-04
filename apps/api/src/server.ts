@@ -5,7 +5,12 @@ import { createDatabase } from "./db/client";
 
 const config = loadConfig();
 const db = createDatabase(config.databaseUrl);
-const app = buildApp({ db, clock: systemClock, logger: true });
+const app = buildApp({
+  db,
+  clock: systemClock,
+  sessionSecret: config.sessionSecret,
+  logger: true,
+});
 
 async function shutDown(): Promise<void> {
   await app.close();

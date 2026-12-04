@@ -5,6 +5,7 @@ import {
   canChangeTimeData,
   canDecideWeek,
   canExport,
+  canListTeam,
   canReadFullAuditLog,
   canReadUserData,
   canRecordTime,
@@ -37,6 +38,16 @@ describe("canRecordTime, a role check", () => {
     ["O-14 ola, the admin, never records time", "forbidden", ola],
   ])("%s: %s", (_name, expected, actor) => {
     expect(canRecordTime(asActor(actor))).toBe(expected);
+  });
+});
+
+describe("canListTeam, a role check", () => {
+  it.each<RoleCase>([
+    ["R-4.7.2 anna, an employee, has no team to list", "forbidden", anna],
+    ["R-3.4 maria, a manager, lists her team", "allow", maria],
+    ["R-3.6 ola, the admin, lists every employee and manager", "allow", ola],
+  ])("%s: %s", (_name, expected, actor) => {
+    expect(canListTeam(asActor(actor))).toBe(expected);
   });
 });
 

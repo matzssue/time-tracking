@@ -2,12 +2,13 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { loadTestDatabaseUrl } from "../../src/config";
 import { createDatabase } from "../../src/db/client";
 import { breaks, timeEntries, workDays } from "../../src/db/schema";
-import { createEmployee, createWorkDay, emptyAllTables, expectViolation, utc } from "./helpers";
+import { expectViolation, resetDatabase, utc } from "../support/database";
+import { createEmployee, createWorkDay } from "../support/fixtures";
 
 const db = createDatabase(loadTestDatabaseUrl());
 
 beforeEach(async () => {
-  await emptyAllTables(db);
+  await resetDatabase(db);
 });
 
 afterAll(async () => {

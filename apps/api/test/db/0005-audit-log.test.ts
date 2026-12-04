@@ -4,7 +4,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { loadTestDatabaseUrl } from "../../src/config";
 import { createDatabase } from "../../src/db/client";
 import { auditLog, users } from "../../src/db/schema";
-import { emptyAllTables, expectViolation, utc } from "./helpers";
+import { expectViolation, resetDatabase, utc } from "../support/database";
 
 const db = createDatabase(loadTestDatabaseUrl());
 
@@ -44,7 +44,7 @@ const ACTIONS_WITHOUT_REASON = [
 ] as const satisfies readonly AuditAction[];
 
 beforeEach(async () => {
-  await emptyAllTables(db);
+  await resetDatabase(db);
   await db.insert(users).values([
     { id: MANAGER_ID, name: "Manager", role: "manager" },
     { id: EMPLOYEE_ID, name: "Employee", role: "employee", managerId: MANAGER_ID },

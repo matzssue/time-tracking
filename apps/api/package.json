@@ -9,6 +9,7 @@
     "db:migrate": "tsx --env-file-if-exists=../../.env src/db/migrate-command.ts"
   },
   "dependencies": {
+    "@fastify/cookie": "^11.1.5",
     "@time-tracking/shared": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.8",

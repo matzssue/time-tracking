@@ -20,6 +20,11 @@ export function canRecordTime(actor: Actor): Access {
   return "allow";
 }
 
+export function canListTeam(actor: Actor): Access {
+  if (actor.role === "employee") return "forbidden";
+  return "allow";
+}
+
 export function canChangeTimeData(actor: Actor, ownerId: string): Access {
   if (canRecordTime(actor) === "forbidden") return "forbidden";
   if (actor.id === ownerId) return "allow";

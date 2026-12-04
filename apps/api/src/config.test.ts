@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadTestDatabaseUrl } from "./config";
+import { loadConfig, loadTestDatabaseUrl } from "./config";
 
 const DEVELOPMENT_URL = "postgres://user:secret@localhost:5433/time_tracking";
 const TEST_URL = "postgres://user:secret@localhost:5433/time_tracking_test";
@@ -21,5 +21,23 @@ describe("loadTestDatabaseUrl", () => {
     const environment = { DATABASE_URL: TEST_URL, TEST_DATABASE_URL: TEST_URL };
 
     expect(() => loadTestDatabaseUrl(environment)).toThrow(/must not be the same as DATABASE_URL/);
+  });
+});
+
+describe("loadConfig", () => {
+  const environment = {
+    DATABASE_URL: DEVELOPMENT_URL,
+    SESSION_SECRET: "a".repeat(32),
+    API_PORT: "3000",
+  };
+
+  it("accepts a session secret of 32 characters", () => {
+    expect(loadConfig(environment).sessionSecret).toBe("a".repeat(32));
+  });
+
+  it("refuses a session secret shorter than 32 characters", () => {
+    const shortSecret = { ...environment, SESSION_SECRET: "a".repeat(31) };
+
+    expect(() => loadConfig(shortSecret)).toThrow(/SESSION_SECRET/);
   });
 });
