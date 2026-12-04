@@ -23,6 +23,8 @@ export function Shell({ user, activeScreen, onSignedOut, children }: ShellProps)
   function handleSignOut(): void {
     signOut.run(async () => {
       await logOut();
+      // The next user starts on their role's first screen, not on this user's page.
+      window.location.hash = "";
       onSignedOut();
     });
   }
