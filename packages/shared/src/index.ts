@@ -15,6 +15,17 @@ export {
   type ProjectsResponse,
 } from "./schemas/projects";
 export {
+  breakChangeRequestSchema,
+  deleteRequestSchema,
+  recordParamsSchema,
+  timeEntryChangeRequestSchema,
+  workDayChangeRequestSchema,
+  type BreakChangeRequest,
+  type DeleteRequest,
+  type TimeEntryChangeRequest,
+  type WorkDayChangeRequest,
+} from "./schemas/manual-changes";
+export {
   loginRequestSchema,
   loginUserSchema,
   loginUsersResponseSchema,

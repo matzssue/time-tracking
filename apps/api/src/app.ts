@@ -6,6 +6,7 @@ import type { Clock } from "./clock";
 import type { Database } from "./db/client";
 import { handleError, handleNotFound } from "./errors";
 import { healthRoutes } from "./modules/health/routes";
+import { manualChangeRoutes } from "./modules/manual-changes/routes";
 import { projectRoutes } from "./modules/projects/routes";
 import { sessionRoutes } from "./modules/session/routes";
 import { teamRoutes } from "./modules/team/routes";
@@ -35,6 +36,7 @@ export function buildApp(dependencies: AppDependencies): FastifyInstance {
   void app.register(projectRoutes(dependencies.db));
   void app.register(teamRoutes(dependencies.db));
   void app.register(timeRecordingRoutes(dependencies.db, dependencies.clock));
+  void app.register(manualChangeRoutes(dependencies.db, dependencies.clock));
 
   return app;
 }

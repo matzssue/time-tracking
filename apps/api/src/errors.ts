@@ -5,6 +5,11 @@ import { DatabaseError } from "pg";
 const errorDefinitions = {
   VALIDATION_FAILED: { statusCode: 400, message: "The request is not valid." },
   REQUEST_REJECTED: { statusCode: 400, message: "The request could not be processed." },
+  INVALID_TIME_RANGE: {
+    statusCode: 400,
+    message: "The end must be at least one minute after the start.",
+  },
+  TIME_IN_FUTURE: { statusCode: 400, message: "The time cannot end in the future." },
   UNAUTHENTICATED: { statusCode: 401, message: "Sign in to continue." },
   FORBIDDEN: { statusCode: 403, message: "Your role does not allow this action." },
   NOT_FOUND: { statusCode: 404, message: "The requested resource was not found." },
@@ -26,6 +31,19 @@ const errorDefinitions = {
   TIME_OVERLAP: {
     statusCode: 409,
     message: "The time overlaps another record that is already saved.",
+  },
+  RECORD_RUNNING: { statusCode: 409, message: "This record is still running. Stop it first." },
+  OUTSIDE_WORK_DAY: {
+    statusCode: 409,
+    message: "Breaks and entries must lie inside one work day.",
+  },
+  WORK_DAY_NOT_EMPTY: {
+    statusCode: 409,
+    message: "Delete the breaks and entries of this work day first.",
+  },
+  WEEK_CHANGE_NOT_ALLOWED: {
+    statusCode: 409,
+    message: "A record cannot move into another week. Delete it and add a new one.",
   },
   INTERNAL_ERROR: { statusCode: 500, message: "Something went wrong. Try again later." },
 } as const;

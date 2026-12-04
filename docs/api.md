@@ -113,7 +113,7 @@ Instants are ISO strings in UTC (`2026-12-01T07:00:00.000Z`).
 | `PATCH /time-entries/:id` | `{ startedAt, endedAt, projectId or category, reason }` | `200` |
 | `DELETE /time-entries/:id` | `{ reason }` | `204` |
 
-Errors: end not after start or in the future 400; someone else's record or an unknown id 404; `WEEK_LOCKED`, `WEEK_CHANGE_NOT_ALLOWED`, `OUTSIDE_WORK_DAY`, `WORK_DAY_NOT_EMPTY`, `TIME_OVERLAP` 409; a running record cannot be edited, `RECORD_RUNNING` 409.
+Errors: end not after start once cut to the minute, `INVALID_TIME_RANGE` 400; end in the future, `TIME_IN_FUTURE` 400; someone else's record or an unknown id 404; `WEEK_LOCKED`, `WEEK_CHANGE_NOT_ALLOWED`, `OUTSIDE_WORK_DAY`, `WORK_DAY_NOT_EMPTY`, `TIME_OVERLAP` 409; a running record cannot be edited, `RECORD_RUNNING` 409.
 
 ## Weeks
 
