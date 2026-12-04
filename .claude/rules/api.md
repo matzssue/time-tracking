@@ -45,7 +45,8 @@ Errors have one shape: `{ "error": { "code": "WEEK_LOCKED", "message": "..." } }
 - One `setErrorHandler` in `errors.ts` maps everything:
   - `DomainError` to its status;
   - Fastify validation errors to 400 with `VALIDATION_FAILED` and the issues;
-  - PostgreSQL constraint errors: `23505` unique and `23P01` exclusion to 409, `23514` check to 400. Drizzle wraps driver errors, so the PostgreSQL code and constraint name are on `error.cause`. The constraint name picks the error code;
+  - PostgreSQL constraint errors: Drizzle wraps driver errors, so the PostgreSQL code and constraint name are on `error.cause`. First the constraint name is looked up in the map in `errors.ts` (add every new named constraint there with its error code). Without a match, the SQLSTATE decides: `23505` unique, `23P01` exclusion and `23503` foreign key to 409, `23514` check to 400;
+  - other Fastify client errors keep their own 4xx status (413, 415, ...) in the same error shape;
   - anything else to 500 without internal details, and it is logged.
 - Never catch a database error inside a transaction and carry on. After a failed statement PostgreSQL aborts the whole transaction. Let it propagate to the error handler.
 

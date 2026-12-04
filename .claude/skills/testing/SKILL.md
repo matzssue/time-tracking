@@ -25,7 +25,7 @@ description: How tests are organised and written in this repo with Vitest: unit 
 - Run against a separate database, `time_tracking_test`, in the same Docker Compose service. `docker/postgres/init.sql` creates it when the container starts for the first time.
 - Vitest has two projects: `unit` runs in parallel, `api` runs with `fileParallelism: false`, so API test files never see each other's data.
 - The `api` global setup runs the migrations. Every test file starts from empty tables (`truncate ... cascade` in `beforeEach`). The append-only audit trigger fires on `update` and `delete`, not on `truncate`, so cleanup still works.
-- `pnpm check` needs the database running (`docker compose up -d`). The README says so.
+- `pnpm check` needs the database running (`docker compose up -d --wait`).
 - Build data with small helpers (`createUser({ role: "manager" })`, `createWorkDay(user, ...)`), not with the seed script and not with large fixtures.
 - Log in with `loginAs(user)`, which returns the session cookie for `inject`.
 - The app is built with a fixed clock, so "now" is known in every test.

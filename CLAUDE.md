@@ -21,11 +21,11 @@ Small helper libraries are allowed. Every one of them gets a line in the README 
 
 ```bash
 pnpm install
-docker compose up -d
-pnpm db:migrate
-pnpm db:seed
-pnpm dev
-pnpm check        # lint + type check + tests, must pass before every commit
+cp .env.example .env
+docker compose up -d --wait   # PostgreSQL on localhost:5433, waits until healthy
+pnpm db:migrate               # dev database; tests migrate the test database themselves
+pnpm dev                      # API on :3000, web on :5173 (proxies /api)
+pnpm check                    # lint + type check + tests, must pass before every commit
 ```
 
 ## Rules that are never broken
