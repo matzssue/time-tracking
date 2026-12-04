@@ -47,6 +47,10 @@ export function weekBounds(week: IsoWeek): TimeSpan {
   return { start: startOfDay(monday), end: startOfDay(monday.add({ weeks: 1 })) };
 }
 
+export function addIsoWeeks(week: IsoWeek, weeks: number): IsoWeek {
+  return isoWeekOf(mondayOf(week).add({ weeks }));
+}
+
 export function hasWeekStarted(week: IsoWeek, now: Temporal.Instant): boolean {
   return Temporal.Instant.compare(now, weekBounds(week).start) >= 0;
 }

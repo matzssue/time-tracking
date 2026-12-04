@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   Temporal,
+  addIsoWeeks,
   hasWeekStarted,
   isoWeekOf,
   minutesBetween,
@@ -93,6 +94,12 @@ describe("weekBounds", () => {
 
     expect(spanText(bounds)).toBe("2026-10-18T22:00:00Z / 2026-10-25T23:00:00Z");
     expect(minutesBetween(bounds.start, bounds.end)).toBe(10140);
+  });
+});
+
+describe("addIsoWeeks", () => {
+  it("R-4.10.4 moves across the year by ISO weeks: two weeks before 2027-W01 is 2026-W52", () => {
+    expect(addIsoWeeks({ isoYear: 2027, isoWeek: 1 }, -2)).toEqual({ isoYear: 2026, isoWeek: 52 });
   });
 });
 

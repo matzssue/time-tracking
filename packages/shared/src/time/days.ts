@@ -11,5 +11,16 @@ export function startOfDay(date: Temporal.PlainDate): Temporal.Instant {
 }
 
 export function dayBounds(date: Temporal.PlainDate): TimeSpan {
-  return { start: startOfDay(date), end: startOfDay(date.add({ days: 1 })) };
+  return { start: startOfDay(date), end: startOfDay(dayAfter(date)) };
+}
+
+export function dayAfter(date: Temporal.PlainDate): Temporal.PlainDate {
+  return date.add({ days: 1 });
+}
+
+export function instantAtLocalTime(date: Temporal.PlainDate, localTime: string): Temporal.Instant {
+  return date
+    .toPlainDateTime(Temporal.PlainTime.from(localTime))
+    .toZonedDateTime(COMPANY_TIME_ZONE, { disambiguation: "reject" })
+    .toInstant();
 }

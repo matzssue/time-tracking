@@ -3,6 +3,7 @@ import {
   COMPANY_TIME_ZONE,
   Temporal,
   dayBounds,
+  instantAtLocalTime,
   isoWeekOf,
   localDateOf,
   minutesBetween,
@@ -59,6 +60,17 @@ describe("localDateOf", () => {
     expect(workDayDate.toString()).toBe("2026-11-01");
     expect(isoWeekOf(workDayDate)).toEqual({ isoYear: 2026, isoWeek: 44 });
     expect(isoWeekOf(date("2026-11-02"))).toEqual({ isoYear: 2026, isoWeek: 45 });
+  });
+});
+
+describe("instantAtLocalTime", () => {
+  it("R-4.10.3 turns 07:00 Berlin into 06:00Z in winter and 05:00Z in summer", () => {
+    expect(instantAtLocalTime(date("2026-12-01"), "07:00").toString()).toBe("2026-12-01T06:00:00Z");
+    expect(instantAtLocalTime(date("2026-07-01"), "07:00").toString()).toBe("2026-07-01T05:00:00Z");
+  });
+
+  it("R-4.10.6 rejects 02:30 on 2026-03-29, which does not exist in Berlin", () => {
+    expect(() => instantAtLocalTime(date("2026-03-29"), "02:30")).toThrow(RangeError);
   });
 });
 
