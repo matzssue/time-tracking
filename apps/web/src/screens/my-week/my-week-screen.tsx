@@ -3,8 +3,8 @@ import { useCallback, type ReactElement, type ReactNode } from "react";
 import { fetchWeek } from "../../api/timesheets";
 import { ErrorPanel } from "../../components/error-panel/error-panel";
 import { Skeleton } from "../../components/skeleton/skeleton";
-import { StatusBadge } from "../../components/status-badge/status-badge";
 import { useRemoteData } from "../../hooks/use-remote-data";
+import { weekHash } from "../../navigation/route";
 import type { ApplyWeek } from "./apply-week";
 import { EditableWeekDays } from "./editable-week-days";
 import { ManualChanges } from "./manual-changes";
@@ -81,21 +81,29 @@ export function MyWeekScreen({ userId, week }: MyWeekScreenProps): ReactElement 
     ));
   }
 
+  const weekClassName = timesheetData.isUpdating
+    ? "my-week-screen__week my-week-screen__week--updating"
+    : "my-week-screen__week";
+
+  // The week part is keyed on the shown week, so open dialogs and action errors do not carry over
+  // to the next week. The overtime account is the same for every week and stays mounted.
   return (
     <div className="my-week-screen">
-      <WeekHeader week={week} status={<StatusBadge status={timesheet.status} />} />
-      {hasRejectionToShow(timesheet) && (
-        <RejectionNotice timesheet={timesheet} applyWeek={applyWeek} />
-      )}
-      <section className="my-week-screen__days" aria-labelledby="my-week-days-title">
-        <h2 className="my-week-screen__days-title" id="my-week-days-title">
-          Days
-        </h2>
-        {renderDays()}
-      </section>
-      <WeekTotals timesheet={timesheet} />
-      <ManualChanges changes={timesheet.manualChanges} projects={timesheet.projects} />
-      <SubmitPanel timesheet={timesheet} applyWeek={applyWeek} />
+      <div key={weekHash(timesheet)} className={weekClassName} aria-busy={timesheetData.isUpdating}>
+        <WeekHeader week={timesheet} status={timesheet.status} />
+        {hasRejectionToShow(timesheet) && (
+          <RejectionNotice timesheet={timesheet} applyWeek={applyWeek} />
+        )}
+        <section className="my-week-screen__days" aria-labelledby="my-week-days-title">
+          <h2 className="my-week-screen__days-title" id="my-week-days-title">
+            Days
+          </h2>
+          {renderDays()}
+        </section>
+        <WeekTotals timesheet={timesheet} />
+        <ManualChanges changes={timesheet.manualChanges} projects={timesheet.projects} />
+        <SubmitPanel timesheet={timesheet} applyWeek={applyWeek} />
+      </div>
       <MyOvertime userId={userId} />
     </div>
   );

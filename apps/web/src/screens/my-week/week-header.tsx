@@ -1,13 +1,14 @@
-import { addIsoWeeks, type IsoWeek } from "@time-tracking/shared";
-import type { ReactElement, ReactNode } from "react";
+import { addIsoWeeks, type IsoWeek, type TimesheetStatus } from "@time-tracking/shared";
+import type { ReactElement } from "react";
 import { buttonClassName } from "../../components/button/button";
+import { StatusBadge } from "../../components/status-badge/status-badge";
 import { weekDatesText, weekTitleText } from "../../copy/week-text";
 import { weekHash } from "../../navigation/route";
 import "./week-header.scss";
 
 type WeekHeaderProps = {
   week: IsoWeek;
-  status: ReactNode;
+  status: TimesheetStatus | null;
   weekHref?: (week: IsoWeek) => string;
   personName?: string;
   backLink?: { href: string; label: string };
@@ -38,7 +39,13 @@ export function WeekHeader({
         </p>
       </div>
       <div className="week-header__status" aria-live="polite">
-        {status}
+        {status === null ? (
+          <span className="week-header__status-placeholder" aria-hidden="true">
+            <StatusBadge status="open" />
+          </span>
+        ) : (
+          <StatusBadge status={status} />
+        )}
       </div>
       <nav className="week-header__navigation" aria-label="Weeks">
         <a className={buttonClassName("secondary")} href={weekHref(addIsoWeeks(week, -1))}>

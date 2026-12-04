@@ -4,7 +4,6 @@ import { fetchTeam } from "../../api/team";
 import { fetchWeek } from "../../api/timesheets";
 import { ErrorPanel } from "../../components/error-panel/error-panel";
 import { Skeleton } from "../../components/skeleton/skeleton";
-import { StatusBadge } from "../../components/status-badge/status-badge";
 import { useRemoteData } from "../../hooks/use-remote-data";
 import { teamWeekHash, type TeamMemberWeek } from "../../navigation/route";
 import type { ApplyWeek } from "../my-week/apply-week";
@@ -73,11 +72,20 @@ export function TeamWeekScreen({ memberWeek, viewer }: TeamWeekScreenProps): Rea
     showWeek({ timesheet: await request(), personName });
   };
 
+  const screenClassName = weekData.isUpdating
+    ? "team-week-screen team-week-screen--updating"
+    : "team-week-screen";
+
+  // Keyed on the shown week, so an open dialog or an action error does not carry over to the next week.
   return (
-    <div className="team-week-screen">
+    <div
+      key={teamWeekHash(timesheet.userId, timesheet)}
+      className={screenClassName}
+      aria-busy={weekData.isUpdating}
+    >
       <WeekHeader
-        week={week}
-        status={<StatusBadge status={timesheet.status} />}
+        week={timesheet}
+        status={timesheet.status}
         personName={personName}
         {...headerLinks}
       />

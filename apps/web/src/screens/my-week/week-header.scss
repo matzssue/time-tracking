@@ -30,6 +30,11 @@
   color: var(--color-text-muted);
 }
 
+// Holds the badge's space while the week loads, so the header does not move when the badge appears.
+.week-header__status-placeholder {
+  visibility: hidden;
+}
+
 .week-header__navigation {
   grid-column: 1 / -1;
   display: grid;

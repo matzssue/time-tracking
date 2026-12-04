@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { Shell } from "./components/shell/shell";
 import { readCurrentMinute } from "./hooks/use-current-minute";
 import { canOpenScreen, startPageHref } from "./navigation/navigation-items";
-import { parseRoute, teamWeekHash, weekHash, type Route } from "./navigation/route";
+import { parseRoute, type Route } from "./navigation/route";
 import { useHash } from "./navigation/use-hash";
 import { AdminScreen } from "./screens/admin/admin-screen";
 import { MyDayScreen } from "./screens/my-day/my-day-screen";
@@ -39,16 +39,12 @@ function renderScreen(route: ScreenRoute, user: User, currentWeek: IsoWeek): Rea
     case "my-day":
       return <MyDayScreen userId={user.id} />;
     case "my-week":
-      return <MyWeekScreen key={weekHash(route.week)} userId={user.id} week={route.week} />;
+      return <MyWeekScreen userId={user.id} week={route.week} />;
     case "team":
       return route.memberWeek === null ? (
         <TeamScreen currentWeek={currentWeek} />
       ) : (
-        <TeamWeekScreen
-          key={teamWeekHash(route.memberWeek.userId, route.memberWeek.week)}
-          memberWeek={route.memberWeek}
-          viewer={user}
-        />
+        <TeamWeekScreen memberWeek={route.memberWeek} viewer={user} />
       );
     case "admin":
       return <AdminScreen key={route.section} section={route.section} />;
