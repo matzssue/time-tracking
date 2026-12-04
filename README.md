@@ -109,6 +109,7 @@ Reads that need several queries to agree (week view, CSV export) run in one read
 Authorization
 
 - Someone else's data returns 404, not 403, also when the record does not exist, so the API does not reveal what exists. 403 is only for actions the role can never do: a manager approving or rejecting their own week, a non-admin calling an admin action, an admin recording time. The role is checked before any record is loaded, so a 403 never reveals that a record exists. The same rule applies on every endpoint (R-4.7.6, R-4.7.7).
+- An admin has no time data, so every time data endpoint (week, history, overtime) answers 404 for an admin as the target (O-14).
 - A manager reads their team. Every employee has one manager (`manager_id`), and project membership is separate (O-1). An admin approves and rejects the weeks of managers and any other submitted week (O-2, O-22).
 
 Corrections
@@ -175,10 +176,10 @@ Web app
 - A work day has no length limit. A forgotten clock-out gives, for example, 24.5 h. The manager sees it when approving, and the owner corrects it. A database limit would stop someone who forgot to clock out from clocking out at all.
 - An overtime correction is not idempotent: sending it twice books it twice. The UI disables the button while the request is sent.
 - The session cookie is signed but carries no expiry of its own. `maxAge` is 7 days and `secure` is on in production, but a copied cookie stays valid. Real sessions were out of scope.
-- The admin as a target: `GET /users/:adminId/history` returns an empty list, while `GET /overtime/:adminId` returns 404.
 - Submit, approve, reject and reopen show only in the admin's full audit log, not in an employee's history.
 - The time input shows AM/PM in an en-US browser, because `<input type="time">` follows the device locale.
 - `users.manager_id` is not checked by the database to point to a manager. Only the seed writes it.
+- A time in the hour that the October clock change repeats cannot be typed in the forms, because it is ambiguous. A running timer records such times correctly.
 - PostgreSQL 18 reports `23001` for `ON DELETE RESTRICT`, which the API maps to 409. A request with a bad query gets Fastify's 400 before the role check's 403.
 
 ## Helper libraries

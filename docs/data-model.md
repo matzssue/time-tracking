@@ -175,7 +175,7 @@ The service checks membership when a timer starts or an entry is saved. A missin
 | `work_models_weekly_minutes_range` | `check (weekly_minutes between 1 and 10080)` | 10080 minutes is a full week. |
 | `work_models_weekdays_valid` | `check (array_ndims(working_weekdays) = 1 and cardinality(working_weekdays) between 1 and 7 and working_weekdays <@ '{1,2,3,4,5,6,7}'::smallint[])` | Only ISO weekday numbers, between one and seven of them. |
 
-A check cannot reject duplicates, because it cannot use a subquery. The Zod schema rejects them, and the target function counts distinct days.
+A check cannot reject duplicates, because it cannot use a subquery. The target calculation counts a weekday listed twice only once (O-11).
 
 Work models come from the seed only, there is no API (O-15).
 
