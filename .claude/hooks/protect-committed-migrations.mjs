@@ -11,6 +11,17 @@ function readStdin() {
   });
 }
 
+function repositoryRootOf(absolutePath) {
+  try {
+    return execFileSync("git", ["-C", path.dirname(absolutePath), "rev-parse", "--show-toplevel"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    return undefined;
+  }
+}
+
 function isCommitted(relativePath, projectDirectory) {
   try {
     execFileSync("git", ["-C", projectDirectory, "cat-file", "-e", `HEAD:${relativePath}`], {
@@ -29,12 +40,10 @@ const workingDirectory = event.cwd ?? projectDirectory;
 
 if (typeof filePath === "string") {
   const absolutePath = path.resolve(workingDirectory, filePath);
-  const relativePath = path.relative(projectDirectory, absolutePath).split(path.sep).join("/");
+  const repositoryRoot = repositoryRootOf(absolutePath) ?? projectDirectory;
+  const relativePath = path.relative(repositoryRoot, absolutePath).split(path.sep).join("/");
 
-  if (
-    relativePath.startsWith(MIGRATIONS_DIRECTORY) &&
-    isCommitted(relativePath, projectDirectory)
-  ) {
+  if (relativePath.startsWith(MIGRATIONS_DIRECTORY) && isCommitted(relativePath, repositoryRoot)) {
     process.stderr.write(
       `${relativePath} is already committed. Committed migrations are never edited. Create a new migration with pnpm db:generate.\n`,
     );
