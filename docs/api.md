@@ -28,15 +28,38 @@ An admin gets 403 on every route in this section.
 
 | Method and path | Body | Result | Errors |
 | --- | --- | --- | --- |
-| `GET /today` | | `200` the open work day (or `null`) with its running entry and running break, and today's totals | |
-| `POST /work-days/clock-in` | | `201` the work day | `ALREADY_CLOCKED_IN` 409, `WEEK_LOCKED` 409 |
-| `POST /work-days/clock-out` | | `200` the work day; the running entry and break end at the same instant | `NOT_CLOCKED_IN` 409 |
-| `POST /timer/start` | `{ projectId }` or `{ category }` | `201` the entry; a running break ends, a running entry stops first | `NOT_CLOCKED_IN` 409, `WEEK_LOCKED` 409, project not a member: 404 |
-| `POST /timer/stop` | | `200` the entry | `NO_RUNNING_TIMER` 409 |
-| `POST /breaks/start` | | `201` the break; a running entry stops | `NOT_CLOCKED_IN` 409, `BREAK_ALREADY_RUNNING` 409, `WEEK_LOCKED` 409 |
-| `POST /breaks/end` | | `200` the break | `NO_RUNNING_BREAK` 409 |
+| `GET /today` | | `200` `Today` | |
+| `POST /work-days/clock-in` | | `200` `Today` | `ALREADY_CLOCKED_IN` 409, `WEEK_LOCKED` 409 |
+| `POST /work-days/clock-out` | | `200` `Today`; the running entry and break end at the same instant | `NOT_CLOCKED_IN` 409 |
+| `POST /timer/start` | `{ projectId }` or `{ category }` | `200` `Today`; a running break ends, a running entry stops first | `NOT_CLOCKED_IN` 409, `WEEK_LOCKED` 409, project not a member: 404 |
+| `POST /timer/stop` | | `200` `Today` | `NO_RUNNING_TIMER` 409 |
+| `POST /breaks/start` | | `200` `Today`; a running entry stops | `NOT_CLOCKED_IN` 409, `BREAK_ALREADY_RUNNING` 409, `WEEK_LOCKED` 409 |
+| `POST /breaks/end` | | `200` `Today` | `NO_RUNNING_BREAK` 409 |
 
-Every instant comes from the injected clock, cut to the minute. A row that would end in the minute it started is deleted and logged as `discarded`.
+Every action returns the new state of the day, so the screen redraws from one answer. Every instant comes from the injected clock, cut to the minute. A row that would end in the minute it started is deleted and logged as `discarded`, so it simply disappears from `Today`. The week that is checked for `WEEK_LOCKED` is the week of the open work day (O-24), or for a clock-in the week of the clock-in date.
+
+## Shapes
+
+```ts
+type WorkDay = { id: string; clockedInAt: string; clockedOutAt: string | null };
+type Break = { id: string; workDayId: string; startedAt: string; endedAt: string | null };
+type TimeEntry = {
+  id: string;
+  workDayId: string;
+  projectId: string | null;
+  category: "general" | "meeting" | null;
+  startedAt: string;
+  endedAt: string | null;
+};
+type Today = {
+  workDay: WorkDay | null;        // the open work day, or null when clocked out
+  runningEntry: TimeEntry | null;
+  runningBreak: Break | null;
+  netMinutes: number;             // net time of the open work day so far, 0 when clocked out
+};
+```
+
+Instants are ISO strings in UTC (`2026-12-01T07:00:00.000Z`).
 
 ## Manual changes (own time, open week only, always with a reason)
 
