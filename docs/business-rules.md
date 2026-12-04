@@ -1,0 +1,226 @@
+# Business rules
+
+The rules the module must follow. Each rule has an ID. Test names start with it, for example `it("R-4.1.3 returns 409 on a second clock-in")`, and code review checks changes against it. The Status and Tests columns show what is implemented and where it is tested.
+
+## 3 Roles
+
+| ID | Requirement | Status | Tests |
+|---|---|---|---|
+| R-3.1 | An employee records their own time. | todo | |
+| R-3.2 | An employee sees only their own data. | todo | |
+| R-3.3 | A manager can do everything an employee can do for their own data. | todo | |
+| R-3.4 | A manager sees the timesheets of the employees in their team. | todo | |
+| R-3.5 | A manager approves the timesheets of the employees in their team. | todo | |
+| R-3.6 | An admin sees everything. | todo | |
+| R-3.7 | An admin reopens approved weeks. | todo | |
+| R-3.8 | An admin books corrections. | todo | |
+| R-3.9 | An admin exports. | todo | |
+
+## 4.1 Work day: clock in and clock out
+
+| ID | Requirement | Status | Tests |
+|---|---|---|---|
+| R-4.1.1 | An employee clocks in at the start of the day, which opens a work day. | todo | |
+| R-4.1.2 | A user has at most one open work day. | todo | |
+| R-4.1.3 | A clock-in while a work day is already open returns HTTP 409. | todo | |
+| R-4.1.4 | Two simultaneous clock-in requests result in exactly one open work day. | todo | |
+| R-4.1.5 | The database guarantees the single open work day, not only the application code. | todo | |
+| R-4.1.6 | An employee clocks out at the end of the day, which closes the work day. | todo | |
+| R-4.1.7 | Clocking out ends a running timer. | todo | |
+| R-4.1.8 | Clocking out ends a running break. | todo | |
+
+## 4.2 Project timer
+
+| ID | Requirement | Status | Tests |
+|---|---|---|---|
+| R-4.2.1 | While clocked in, the employee starts a timer on a project. | todo | |
+| R-4.2.2 | The employee stops a running timer. | todo | |
+| R-4.2.3 | A timer can only be started on a project the employee is a member of. | todo | |
+| R-4.2.4 | Starting a timer without an open work day returns HTTP 409. | todo | |
+| R-4.2.5 | Only one timer runs per user. | todo | |
+| R-4.2.6 | Starting a second timer stops the first one. | todo | |
+| R-4.2.7 | Stopping the first timer and starting the second happen in the same transaction. | todo | |
+| R-4.2.8 | A timer can be started on the general category "General". | todo | |
+| R-4.2.9 | A timer can be started on the general category "Meeting". | todo | |
+| R-4.2.10 | Time on "General" and "Meeting" counts as working time. | todo | |
+
+## 4.3 Breaks
+
+| ID | Requirement | Status | Tests |
+|---|---|---|---|
+| R-4.3.1 | The employee starts a break. | todo | |
+| R-4.3.2 | The employee ends a break. | todo | |
+| R-4.3.3 | Starting a break stops the running timer. | todo | |
+| R-4.3.4 | Ending a break does not restart the timer. | todo | |
+| R-4.3.5 | Breaks are never deducted automatically. | todo | |
+| R-4.3.6 | Only recorded breaks reduce the net working time. | todo | |
+| R-4.3.7 | Net working time of a day = clock-out − clock-in − breaks. | todo | |
+
+## 4.4 Manual entries and corrections
+
+| ID | Requirement | Status | Tests |
+|---|---|---|---|
+| R-4.4.1 | An employee adds their own entries while the week is open. | todo | |
+| R-4.4.2 | An employee edits their own entries while the week is open. | todo | |
+| R-4.4.3 | An employee deletes their own entries while the week is open. | todo | |
+| R-4.4.4 | An employee cannot add, edit or delete entries in a week that is not open. | todo | |
+| R-4.4.5 | The end of an entry is after its start. | todo | |
+| R-4.4.6 | An entry does not overlap the user's other entries. | todo | |
+| R-4.4.7 | An entry cannot be in the future. | todo | |
+| R-4.4.8 | An entry that crosses midnight belongs to the day on which it starts. | todo | |
+| R-4.4.9 | Every manual change requires a short reason. | todo | |
+| R-4.4.10 | The reason for a manual change is stored. | todo | |
+
+## 4.5 Weekly timesheet
+
+| ID | Requirement | Status | Tests |
+|---|---|---|---|
+| R-4.5.1 | There is one timesheet per employee and ISO week. | todo | |
+| R-4.5.2 | The timesheet shows totals per day. | todo | |
+| R-4.5.3 | The timesheet shows totals per project. | todo | |
+| R-4.5.4 | The timesheet shows target hours. | todo | |
+| R-4.5.5 | The timesheet shows the difference between actual and target hours. | todo | |
+| R-4.5.6 | Target hours come from the employee's work model. | todo | |
+| R-4.5.7 | A work model defines weekly hours and working weekdays (for example 40 h Monday to Friday, or 20 h Monday to Wednesday). | todo | |
+| R-4.5.8 | A work model has a "valid from" date. | todo | |
+| R-4.5.9 | A change of work model does not change past weeks. | todo | |
+| R-4.5.10 | A week starts in status open. | todo | |
+| R-4.5.11 | Status can change from open to submitted. | todo | |
+| R-4.5.12 | Status can change from submitted to approved. | todo | |
+| R-4.5.13 | Status can change from submitted to rejected. | todo | |
+| R-4.5.14 | Rejecting a week requires a comment. | todo | |
+| R-4.5.15 | Status changes from rejected to open. | todo | |
+| R-4.5.16 | A submitted week is locked for the employee. | todo | |
+| R-4.5.17 | An approved week is locked for the employee. | todo | |
+| R-4.5.18 | Only an admin can reopen an approved week. | todo | |
+| R-4.5.19 | Reopening an approved week requires a reason. | todo | |
+
+## 4.6 Overtime account
+
+| ID | Requirement | Status | Tests |
+|---|---|---|---|
+| R-4.6.1 | Balance = sum of (actual − target) over all approved weeks + manual corrections. | todo | |
+| R-4.6.2 | Weeks that are not approved do not count toward the balance. | todo | |
+| R-4.6.3 | An admin books overtime corrections. | todo | |
+| R-4.6.4 | A correction can be plus or minus. | todo | |
+| R-4.6.5 | A correction requires a reason. | todo | |
+| R-4.6.6 | The employee sees their balance. | todo | |
+| R-4.6.7 | The employee sees the history that leads to the balance. | todo | |
+| R-4.6.8 | The balance carries over into the next year. | todo | |
+| R-4.6.9 | An ISO week that spans two years counts once. | todo | |
+
+## 4.7 Authorization
+
+| ID | Requirement | Status | Tests |
+|---|---|---|---|
+| R-4.7.1 | Every endpoint checks permissions in the API. Hiding buttons in the interface is not enough. | todo | |
+| R-4.7.2 | An employee can access only their own data. | todo | |
+| R-4.7.3 | A manager can access their own data and the data of their team members. | todo | |
+| R-4.7.4 | An admin can access everything. | todo | |
+| R-4.7.5 | A manager cannot approve their own timesheet. | todo | |
+| R-4.7.6 | A request for someone else's data returns either 403 or 404, one chosen code. | todo | |
+| R-4.7.7 | The chosen code is used consistently across all endpoints. | todo | |
+| R-4.7.8 | The README explains the choice of 403 or 404. | todo | |
+
+## 4.8 Audit log
+
+| ID | Requirement | Status | Tests |
+|---|---|---|---|
+| R-4.8.1 | Every change to an entry is logged. | todo | |
+| R-4.8.2 | An entry change record holds the old and the new value. | todo | |
+| R-4.8.3 | Every submit is logged. | todo | |
+| R-4.8.4 | Every approve is logged. | todo | |
+| R-4.8.5 | Every reject is logged. | todo | |
+| R-4.8.6 | Every reopen is logged. | todo | |
+| R-4.8.7 | Every overtime correction is logged. | todo | |
+| R-4.8.8 | Each audit record holds who made the change. | todo | |
+| R-4.8.9 | Each audit record holds when the change was made. | todo | |
+| R-4.8.10 | Each audit record holds what changed. | todo | |
+| R-4.8.11 | Each audit record holds the reason. | todo | |
+| R-4.8.12 | Audit records cannot be changed through the API. | todo | |
+| R-4.8.13 | Audit records cannot be deleted through the API. | todo | |
+| R-4.8.14 | The admin sees the whole audit log. | todo | |
+| R-4.8.15 | An employee sees the history of their own entries. | todo | |
+
+## 4.9 Export
+
+| ID | Requirement | Status | Tests |
+|---|---|---|---|
+| R-4.9.1 | The admin exports the approved hours of a month as CSV. | todo | |
+| R-4.9.2 | The CSV has the columns employee, date, project or category, start, end, break, net duration. | todo | |
+| R-4.9.3 | Only approved weeks are exported. | todo | |
+
+## 4.10 Time and time zones
+
+| ID | Requirement | Status | Tests |
+|---|---|---|---|
+| R-4.10.1 | All timestamps are stored in UTC. | todo | |
+| R-4.10.2 | The company time zone is Europe/Berlin. | todo | |
+| R-4.10.3 | Day boundaries follow the company time zone, not the time zone of the server or the browser. | todo | |
+| R-4.10.4 | Week boundaries follow the company time zone, not the time zone of the server or the browser. | todo | |
+| R-4.10.5 | Weeks with a daylight-saving change are calculated correctly. | todo | |
+| R-4.10.6 | A day with a daylight-saving change has 23 or 25 hours. | todo | |
+| R-4.10.7 | Durations are shown as hours:minutes (for example 8:57 h). | todo | |
+| R-4.10.8 | Durations are never shown as decimals (for example 8.95 h). | todo | |
+
+## 5 User interface
+
+| ID | Requirement | Status | Tests |
+|---|---|---|---|
+| R-5.1 | The interface has four screens: My day, My week, Team, Admin. | todo | |
+| R-5.2 | Every screen is usable on a phone 360 px wide. | todo | |
+| R-5.3 | Every screen is usable on a desktop. | todo | |
+| R-5.4 | My day: the user can clock in and clock out. | todo | |
+| R-5.5 | My day: the user can run a timer with a project choice. | todo | |
+| R-5.6 | My day: the user can start and end a break. | todo | |
+| R-5.7 | My day: shows today's entries. | todo | |
+| R-5.8 | My day: shows the running time live. | todo | |
+| R-5.9 | My week: shows a table of the week. | todo | |
+| R-5.10 | My week: shows totals. | todo | |
+| R-5.11 | My week: shows target. | todo | |
+| R-5.12 | My week: shows difference. | todo | |
+| R-5.13 | My week: the user can submit the week. | todo | |
+| R-5.14 | Team (manager): lists submitted weeks. | todo | |
+| R-5.15 | Team (manager): has a detail view of a week. | todo | |
+| R-5.16 | Team (manager): the manager can approve a week. | todo | |
+| R-5.17 | Team (manager): the manager can reject a week. | todo | |
+| R-5.18 | Admin: the admin can book overtime corrections. | todo | |
+| R-5.19 | Admin: the admin can reopen a week. | todo | |
+| R-5.20 | Admin: the admin can run a CSV export. | todo | |
+| R-5.21 | Admin: the admin can view the audit log. | todo | |
+| R-5.22 | The state is correct after a page reload. | todo | |
+| R-5.23 | A running timer keeps running after reload, because the server knows the start time, not the browser. | todo | |
+| R-5.24 | Every screen has a loading state. | todo | |
+| R-5.25 | Every screen has an empty state. | todo | |
+| R-5.26 | Every screen has an error state. | todo | |
+| R-5.27 | The interface is in English. | todo | |
+
+## Open points
+
+The specification leaves these questions open. Each has a working decision so the work can go on. Final decisions move to the README.
+
+| # | Question | Working decision | State |
+|---|---|---|---|
+| O-1 | Who belongs to a manager's team? | Every employee has one manager (`manager_id`). Project membership is separate. | to ask |
+| O-2 | Who approves a manager's own timesheet? | An admin. | to ask |
+| O-3 | Is actual time for the timesheet and overtime the net work day or the sum of entries? | The net work day (R-4.3.7). Time inside a work day that no entry covers is shown as "Unassigned" in the per-project totals and in the CSV, so the project totals add up to the day and payroll gets every hour. | to ask |
+| O-4 | Who may correct clock-in, clock-out and breaks? | The employee, in an open week, with a reason and an audit record, the same way as entries (R-4.4). Nobody else changes time data. The manager sees manual changes marked with their reason and rejects the week if something is wrong. An admin can reopen an approved week so the employee can correct it. | to ask |
+| O-5 | 403 or 404 for someone else's data? | 404 for someone else's data and for records that do not exist, so the API does not reveal what exists. 403 only for actions the role can never do: a manager approving or rejecting their own week, a non-admin calling an admin action. The role is checked before any record is loaded, so a 403 never reveals that a record exists. | decided |
+| O-6 | How are durations rounded to minutes? | Instants are recorded to the whole minute, so every duration is an exact number of minutes. A timer, break or work day that stops in the minute it started is deleted instead of saved, because it would have zero length. | decided |
+| O-7 | How does a month export handle a week that spans two months? | Only the days of the chosen month are exported, and only if their ISO week is approved. | decided |
+| O-8 | Can a work day cross midnight? | Yes. It belongs to the day it starts on, like entries (R-4.4.8). | decided |
+| O-9 | Which status does a reopened week return to? | Open. | decided |
+| O-10 | Do admin corrections cover other users' time data? | No. Admin corrections are overtime corrections only (R-4.6.3). To fix an approved week, the admin reopens it and the employee corrects it. | decided |
+| O-11 | How is the weekly target split into days? | Weekly minutes divided by the number of working weekdays. When that does not divide evenly, the first working days get one extra minute each, so the days add up to the weekly target. Each day uses the work model valid on that day. Days before the first work model have a target of 0. | decided |
+| O-12 | Can a week be submitted before it ends, or with an open work day? | It can be submitted before Sunday, but not while it has an open work day. | decided |
+| O-13 | How does a rejected week become open again? | The employee moves it from rejected to open with one logged action. Until then it shows the manager's comment. A rejected week is not open, and only open weeks can be changed (R-4.4.1 to R-4.4.4), so this is the rejected → open step of R-4.5.15. | decided |
+| O-14 | Does the admin record their own time? | No. The admin is an office role without a work model, so nobody has to approve an admin's week. | decided |
+| O-15 | How are approved weeks protected from a later change of the work model? | Approving a week saves its target and actual minutes on the timesheet. The overtime balance is the sum of these saved values plus corrections, so a later change of a work model never changes an approved week (R-4.5.9). Work models have no API in this module, they come from the seed. | decided |
+| O-16 | What is one row of the CSV export? | One row per entry, plus one "Unassigned" row for each stretch of a work day that no entry covers. Start and end in Berlin time, break = the breaks inside the row's span, durations as `H:MM`. | decided |
+| O-17 | What happens when a timer starts during a break? | The break ends in the same transaction, then the timer starts. | decided |
+| O-18 | Can one day have several work days (clock out at noon, clock in again later)? | Yes. Work days of a user never overlap, and the net time of a day is the sum over the work days that start on it. Only one work day is open at a time (R-4.1.2). | decided |
+| O-19 | Can an entry overlap a break? | Yes. The break is subtracted from the entry's net time. Entries must lie inside a work day. | decided |
+| O-20 | Can the employee clock in, run a timer or take a break in a week that is not open? | No. It returns 409 `WEEK_LOCKED`. | decided |
+| O-21 | Which status codes do invalid entries get? | 400 when the request itself is wrong (end before start, entry in the future). 409 when it conflicts with stored data (overlap, locked week). 404 for a project the employee is not a member of. | decided |
+| O-22 | Who else approves weeks and reads the audit log? | An admin can approve or reject any submitted week. A manager reads the history of their team's entries. | decided |
+| O-23 | Do public holidays reduce the target hours? | No. Left out on purpose, listed in the README. | decided |
