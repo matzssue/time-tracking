@@ -7,18 +7,38 @@ const errorDefinitions = {
   REQUEST_REJECTED: { statusCode: 400, message: "The request could not be processed." },
   NOT_FOUND: { statusCode: 404, message: "The requested resource was not found." },
   CONFLICT: { statusCode: 409, message: "The change conflicts with data that is already saved." },
+  CONCURRENT_CHANGE: {
+    statusCode: 409,
+    message: "The same data was changed at the same time. Try again.",
+  },
+  ALREADY_CLOCKED_IN: { statusCode: 409, message: "You are already clocked in." },
+  TIMER_ALREADY_RUNNING: { statusCode: 409, message: "A timer is already running." },
+  BREAK_ALREADY_RUNNING: { statusCode: 409, message: "A break is already running." },
+  TIME_OVERLAP: {
+    statusCode: 409,
+    message: "The time overlaps another record that is already saved.",
+  },
   INTERNAL_ERROR: { statusCode: 500, message: "Something went wrong. Try again later." },
 } as const;
 
 export type ErrorCode = keyof typeof errorDefinitions;
 
-const errorCodeByConstraint: Partial<Record<string, ErrorCode>> = {};
+const errorCodeByConstraint: Partial<Record<string, ErrorCode>> = {
+  work_days_one_open_per_user: "ALREADY_CLOCKED_IN",
+  time_entries_one_running_per_user: "TIMER_ALREADY_RUNNING",
+  breaks_one_running_per_user: "BREAK_ALREADY_RUNNING",
+  work_days_no_overlap: "TIME_OVERLAP",
+  breaks_no_overlap: "TIME_OVERLAP",
+  time_entries_no_overlap: "TIME_OVERLAP",
+};
 
 const errorCodeBySqlState: Partial<Record<string, ErrorCode>> = {
   "23505": "CONFLICT",
   "23P01": "CONFLICT",
   "23503": "CONFLICT",
   "23514": "VALIDATION_FAILED",
+  "40P01": "CONCURRENT_CHANGE",
+  "40001": "CONCURRENT_CHANGE",
 };
 
 export class DomainError extends Error {

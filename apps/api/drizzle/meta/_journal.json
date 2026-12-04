@@ -8,6 +8,48 @@
       "when": 1796380020425,
       "tag": "0000_enable_btree_gist",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796384175974,
+      "tag": "0001_users_projects_work_models",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796384180244,
+      "tag": "0002_work_days_breaks_time_entries",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796384183937,
+      "tag": "0003_no_overlap_exclusions",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796384189357,
+      "tag": "0004_timesheets_overtime_corrections",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796384194412,
+      "tag": "0005_audit_log",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796384195531,
+      "tag": "0006_audit_log_append_only",
+      "breakpoints": true
     }
   ]
 }

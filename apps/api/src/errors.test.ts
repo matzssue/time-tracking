@@ -10,9 +10,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { DomainError, handleError } from "./errors";
 
-function wrapPostgresError(sqlState: string): DrizzleQueryError {
+function wrapPostgresError(sqlState: string, constraint?: string): DrizzleQueryError {
   const databaseError = new DatabaseError("violates a constraint", 0, "error");
   databaseError.code = sqlState;
+  databaseError.constraint = constraint;
   return new DrizzleQueryError("insert into example values ($1)", [1], databaseError);
 }
 
@@ -102,6 +103,61 @@ describe("error handler", () => {
       expect(response.json()).toMatchObject({ error: { code } });
     },
   );
+
+  it.each([
+    { postgresCode: "40P01", failure: "deadlock" },
+    { postgresCode: "40001", failure: "serialization failure" },
+  ])(
+    "answers a $failure ($postgresCode) with 409 CONCURRENT_CHANGE so the client can try again",
+    async ({ postgresCode }) => {
+      app = buildAppThrowing(wrapPostgresError(postgresCode));
+
+      const response = await app.inject({ method: "POST", url: "/test", body: { name: "a" } });
+
+      expect(response.statusCode).toBe(409);
+      expect(response.json()).toMatchObject({ error: { code: "CONCURRENT_CHANGE" } });
+    },
+  );
+
+  it.each([
+    {
+      postgresCode: "23505",
+      constraint: "work_days_one_open_per_user",
+      code: "ALREADY_CLOCKED_IN",
+    },
+    {
+      postgresCode: "23505",
+      constraint: "time_entries_one_running_per_user",
+      code: "TIMER_ALREADY_RUNNING",
+    },
+    {
+      postgresCode: "23505",
+      constraint: "breaks_one_running_per_user",
+      code: "BREAK_ALREADY_RUNNING",
+    },
+    { postgresCode: "23P01", constraint: "work_days_no_overlap", code: "TIME_OVERLAP" },
+    { postgresCode: "23P01", constraint: "breaks_no_overlap", code: "TIME_OVERLAP" },
+    { postgresCode: "23P01", constraint: "time_entries_no_overlap", code: "TIME_OVERLAP" },
+  ])(
+    "maps the named constraint $constraint to 409 $code before looking at the SQLSTATE",
+    async ({ postgresCode, constraint, code }) => {
+      app = buildAppThrowing(wrapPostgresError(postgresCode, constraint));
+
+      const response = await app.inject({ method: "POST", url: "/test", body: { name: "a" } });
+
+      expect(response.statusCode).toBe(409);
+      expect(response.json()).toMatchObject({ error: { code } });
+    },
+  );
+
+  it("falls back to the SQLSTATE for a constraint without its own error code", async () => {
+    app = buildAppThrowing(wrapPostgresError("23505", "projects_name_unique"));
+
+    const response = await app.inject({ method: "POST", url: "/test", body: { name: "a" } });
+
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toMatchObject({ error: { code: "CONFLICT" } });
+  });
 
   it("hides the details of an unexpected error behind 500 INTERNAL_ERROR", async () => {
     app = buildAppThrowing(new Error("connection string with a password"));

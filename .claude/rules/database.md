@@ -21,7 +21,7 @@ The application checks rules to give good error messages. The database guarantee
 | a break or entry belongs to a work day of the same user | composite foreign key `(work_day_id, user_id)` to `work_days (id, user_id)`, with `unique (id, user_id)` on `work_days` as its target |
 | an entry has a project or a category, not both | `time_entries_project_or_category`: `check (num_nonnulls(project_id, category) = 1)` |
 | one timesheet per user and ISO week | `timesheets_one_per_user_week`: unique `(user_id, iso_year, iso_week)` |
-| valid role, status, category, action | `text` with a named `check (... in (...))`, not a Postgres enum |
+| valid role, status, category, action | `text` with a check, not a Postgres enum: a named `check (... in (...))` for role, category and action; the status by `timesheets_fields_match_status`, where no branch matches an unknown status |
 | valid ISO week | `check (iso_week between 1 and 53)` |
 | each status has the right columns filled | `timesheets_fields_match_status`: one check for all four statuses (comment, `submitted_at`, `decided_by`, `decided_at` and the saved totals) |
 | nobody decides on their own week | `timesheets_not_own_decision`: `check (decided_by is null or decided_by <> user_id)` |

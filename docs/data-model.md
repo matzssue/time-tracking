@@ -265,11 +265,10 @@ One row per user and ISO week, created at the first submit. **No row means open.
 | --- | --- | --- |
 | `timesheets_one_per_user_week` | unique `(user_id, iso_year, iso_week)` | One timesheet per employee and ISO week (R-4.5.1). |
 | `timesheets_iso_week_range` | `check (iso_week between 1 and 53)` | Whether week 53 exists in that year is checked in `shared/time`. |
-| `timesheets_status_valid` | `check (status in ('open', 'submitted', 'approved', 'rejected'))` | A fixed list of statuses. |
 | `timesheets_fields_match_status` | see below | Which columns are filled in which status, in one place. |
 | `timesheets_not_own_decision` | `check (decided_by is null or decided_by <> user_id)` | Nobody approves or rejects their own week (R-4.7.5). |
 
-`timesheets_fields_match_status` reads like a table of which columns are filled in which status. Every "filled" condition says `is not null`, because a NULL inside an OR would make the whole check pass.
+`timesheets_fields_match_status` reads like a table of which columns are filled in which status. Every "filled" condition says `is not null`, because a NULL inside an OR would make the whole check pass. It also rejects a status that is not in the list, because no branch matches it.
 
 ```sql
 check (
