@@ -3,7 +3,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { auditLog } from "../../src/db/schema";
 import { createTestApp, login } from "../support/app";
 import { resetApiTest } from "../support/database";
-import { createProject, createTeam } from "../support/fixtures";
+import { createProject, createTeam, createUser } from "../support/fixtures";
 import { errorCodeOf, iso, sessionOf, W49, type Team } from "../timesheets/helpers";
 import { auditRecordsOf, insertAuditRecord } from "./helpers";
 
@@ -318,5 +318,14 @@ describe("GET /api/users/:userId/history", () => {
     const response = await session.get(`/api/users/${team.anna.id}/history`);
 
     expect(response.statusCode).toBe(expected);
+  });
+
+  it("O-14 answers 404 for the history of an admin, who records no time", async () => {
+    const kasia = await createUser(db, { name: "Kasia", role: "admin" });
+    const asOla = await sessionOf(app, team.ola.id);
+
+    const response = await asOla.get(`/api/users/${kasia.id}/history`);
+
+    expect(response.statusCode).toBe(404);
   });
 });

@@ -13,7 +13,7 @@ import { ensureAllowed } from "../../authorization/ensure-allowed";
 import { canReadFullAuditLog } from "../../authorization/policies";
 import type { Database } from "../../db/client";
 import { auditLog, users } from "../../db/schema";
-import { ensureCanReadOwner } from "../../time-data/owner";
+import { ensureCanReadTimeDataOf } from "../../time-data/owner";
 
 const subjects = alias(users, "subjects");
 
@@ -58,7 +58,7 @@ export async function listUserHistory(
 ): Promise<AuditRecord[]> {
   return db.transaction(
     async (tx) => {
-      await ensureCanReadOwner(tx, actor, ownerId);
+      await ensureCanReadTimeDataOf(tx, actor, ownerId);
       const rows = await tx
         .select(auditRecordColumns)
         .from(auditLog)

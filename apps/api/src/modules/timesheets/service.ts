@@ -30,7 +30,7 @@ import { lockOwner } from "../../db/lock-owner";
 import { onlyRow } from "../../db/only-row";
 import { timesheets, users } from "../../db/schema";
 import { DomainError } from "../../errors";
-import { ensureCanReadOwner } from "../../time-data/owner";
+import { ensureCanReadOwner, ensureCanReadTimeDataOf } from "../../time-data/owner";
 import { findTimesheet, type TimesheetRow } from "../../time-data/week";
 import { hasOpenWorkDay, loadTimesheetWeek, loadWeekTimes } from "./queries";
 
@@ -139,7 +139,7 @@ export async function getTimesheetWeek(
   const week = requireExistingWeek(params);
   return db.transaction(
     async (tx) => {
-      await ensureCanReadOwner(tx, actor, params.userId);
+      await ensureCanReadTimeDataOf(tx, actor, params.userId);
       return loadTimesheetWeek(tx, params.userId, week, cutToMinute(clock.now()));
     },
     { isolationLevel: "repeatable read", accessMode: "read only" },

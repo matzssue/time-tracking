@@ -10,25 +10,16 @@ import {
 import { and, asc, eq } from "drizzle-orm";
 import { writeAuditRecord } from "../../audit/write-audit-record";
 import { ensureAllowed } from "../../authorization/ensure-allowed";
-import { canBookOvertimeCorrection, hasOvertimeAccount } from "../../authorization/policies";
+import { canBookOvertimeCorrection } from "../../authorization/policies";
 import type { Clock } from "../../clock";
 import type { Database, Transaction } from "../../db/client";
 import { toDatabaseInstant } from "../../db/instants";
 import { lockOwner } from "../../db/lock-owner";
 import { onlyRow } from "../../db/only-row";
 import { overtimeCorrections, timesheets, users } from "../../db/schema";
-import { DomainError } from "../../errors";
-import { ensureCanReadOwner } from "../../time-data/owner";
+import { ensureCanReadTimeDataOf } from "../../time-data/owner";
 
 type CorrectionRow = typeof overtimeCorrections.$inferSelect;
-
-// O-14: an admin has no work model and no overtime account, so it looks like any unknown account.
-async function ensureCanReadAccount(tx: Transaction, actor: User, ownerId: string): Promise<void> {
-  const owner = await ensureCanReadOwner(tx, actor, ownerId);
-  if (!hasOvertimeAccount(owner)) {
-    throw new DomainError("NOT_FOUND");
-  }
-}
 
 function correctionView(
   row: CorrectionRow,
@@ -86,7 +77,7 @@ export async function getOvertimeAccount(
 ): Promise<OvertimeAccount> {
   return db.transaction(
     async (tx) => {
-      await ensureCanReadAccount(tx, actor, ownerId);
+      await ensureCanReadTimeDataOf(tx, actor, ownerId);
       const weeks = await loadApprovedWeeks(tx, ownerId);
       const corrections = await loadCorrections(tx, ownerId);
       return {
@@ -110,7 +101,7 @@ export async function bookOvertimeCorrection(
   ensureAllowed(canBookOvertimeCorrection(actor));
   return db.transaction(async (tx) => {
     await lockOwner(tx, ownerId);
-    await ensureCanReadAccount(tx, actor, ownerId);
+    await ensureCanReadTimeDataOf(tx, actor, ownerId);
     const now = cutToMinute(clock.now());
     const correction = onlyRow(
       await tx

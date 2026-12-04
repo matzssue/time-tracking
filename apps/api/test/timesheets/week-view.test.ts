@@ -2,7 +2,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { timesheets } from "../../src/db/schema";
 import { createTestApp } from "../support/app";
 import { resetApiTest } from "../support/database";
-import { createProject, createTeam, createWorkModel } from "../support/fixtures";
+import { createProject, createTeam, createUser, createWorkModel } from "../support/fixtures";
 import {
   errorCodeOf,
   FULL_TIME,
@@ -410,5 +410,14 @@ describe("GET /api/timesheets/:userId/:isoYear/:isoWeek", () => {
     const response = await session.get(weekUrl(team.anna.id, W49));
 
     expect(response.statusCode).toBe(expected);
+  });
+
+  it("O-14 answers 404 for the week of an admin, who records no time", async () => {
+    const kasia = await createUser(db, { name: "Kasia", role: "admin" });
+    const asOla = await sessionOf(app, team.ola.id);
+
+    const response = await asOla.get(weekUrl(kasia.id, W49));
+
+    expect(response.statusCode).toBe(404);
   });
 });
