@@ -1,0 +1,12 @@
+.entry-form__projects-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.entry-form__projects-error-text {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}

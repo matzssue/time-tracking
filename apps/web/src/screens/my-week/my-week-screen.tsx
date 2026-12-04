@@ -1,11 +1,12 @@
 import type { IsoWeek, TimesheetWeek } from "@time-tracking/shared";
-import { useCallback, type ReactElement } from "react";
+import { useCallback, type ReactElement, type ReactNode } from "react";
 import { fetchWeek } from "../../api/timesheets";
 import { ErrorPanel } from "../../components/error-panel/error-panel";
 import { Skeleton } from "../../components/skeleton/skeleton";
 import { StatusBadge } from "../../components/status-badge/status-badge";
 import { useRemoteData } from "../../hooks/use-remote-data";
 import type { ApplyWeek } from "./apply-week";
+import { EditableWeekDays } from "./editable-week-days";
 import { ManualChanges } from "./manual-changes";
 import { RejectionNotice } from "./rejection-notice";
 import { SubmitPanel } from "./submit-panel";
@@ -62,6 +63,23 @@ export function MyWeekScreen({ userId, week }: MyWeekScreenProps): ReactElement 
     showTimesheet(await request());
   };
 
+  function renderDays(): ReactNode {
+    // R-4.4.1 to R-4.4.4: the owner changes their time only while the week is open.
+    if (timesheet.status === "open") {
+      return <EditableWeekDays timesheet={timesheet} onChanged={timesheetData.refresh} />;
+    }
+    if (!hasRecordedTime(timesheet)) {
+      return (
+        <p className="my-week-screen__empty">
+          No time recorded this week. Clock in on My day to record your time.
+        </p>
+      );
+    }
+    return timesheet.days.map((day) => (
+      <WeekDay key={day.date} day={day} projects={timesheet.projects} />
+    ));
+  }
+
   return (
     <div className="my-week-screen">
       <WeekHeader week={week} status={<StatusBadge status={timesheet.status} />} />
@@ -72,15 +90,7 @@ export function MyWeekScreen({ userId, week }: MyWeekScreenProps): ReactElement 
         <h2 className="my-week-screen__days-title" id="my-week-days-title">
           Days
         </h2>
-        {hasRecordedTime(timesheet) ? (
-          timesheet.days.map((day) => (
-            <WeekDay key={day.date} day={day} projects={timesheet.projects} />
-          ))
-        ) : (
-          <p className="my-week-screen__empty">
-            No time recorded this week. Clock in on My day to record your time.
-          </p>
-        )}
+        {renderDays()}
       </section>
       <WeekTotals timesheet={timesheet} />
       <ManualChanges changes={timesheet.manualChanges} />

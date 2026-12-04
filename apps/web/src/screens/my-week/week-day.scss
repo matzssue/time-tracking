@@ -120,3 +120,28 @@
   align-self: center;
   text-align: right;
 }
+
+.week-day__table--editable .week-day__column--label {
+  width: 28%;
+}
+
+.week-day__table--editable .week-day__column--time {
+  width: 20%;
+}
+
+.week-day__table--editable .week-day__column--duration {
+  width: 12%;
+}
+
+.week-day__column--actions {
+  width: 40%;
+}
+
+.week-day__actions {
+  grid-column: 1 / -1;
+  padding: var(--space-2) 0;
+
+  @include breakpoints.wide {
+    padding: var(--space-1) 0 var(--space-1) var(--space-3);
+  }
+}

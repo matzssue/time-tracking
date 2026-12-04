@@ -3,18 +3,27 @@ import {
   localDateOf,
   minutesBetween,
   netMinutes,
+  type Break,
   type Project,
+  type TimeEntry,
   type TimeSpan,
   type WeekDay,
+  type WorkDay,
 } from "@time-tracking/shared";
 import { entryLabel } from "../../copy/entry-label";
 import { timeOfDayText } from "../../copy/time-text";
 
 type WorkDayRecords = WeekDay["workDays"][number];
 
+export type RowRecord =
+  | { kind: "work-day"; workDay: WorkDay; hasBreaksOrEntries: boolean }
+  | { kind: "break"; workDay: WorkDay; breakRecord: Break }
+  | { kind: "entry"; workDay: WorkDay; entry: TimeEntry };
+
 export type RecordRow = {
   key: string;
-  kind: "work-day" | "break" | "entry";
+  record: RowRecord;
+  isRunning: boolean;
   label: string;
   startedAt: string;
   timeRange: string;
@@ -65,7 +74,8 @@ export function recordRowsOf(records: WorkDayRecords, projects: readonly Project
 
   const workDayRow: RecordRow = {
     key: workDay.id,
-    kind: "work-day",
+    record: { kind: "work-day", workDay, hasBreaksOrEntries: breaks.length + entries.length > 0 },
+    isRunning: workDay.clockedOutAt === null,
     label: "Work day",
     startedAt: workDay.clockedInAt,
     timeRange: timeRangeText(workDay.clockedInAt, workDay.clockedOutAt),
@@ -73,7 +83,8 @@ export function recordRowsOf(records: WorkDayRecords, projects: readonly Project
   };
   const breakRows = breaksWithSpans.map(({ breakRecord, span }): RecordRow => ({
     key: breakRecord.id,
-    kind: "break",
+    record: { kind: "break", workDay, breakRecord },
+    isRunning: breakRecord.endedAt === null,
     label: "Break",
     startedAt: breakRecord.startedAt,
     timeRange: timeRangeText(breakRecord.startedAt, breakRecord.endedAt),
@@ -81,7 +92,8 @@ export function recordRowsOf(records: WorkDayRecords, projects: readonly Project
   }));
   const entryRows = entries.map((entry): RecordRow => ({
     key: entry.id,
-    kind: "entry",
+    record: { kind: "entry", workDay, entry },
+    isRunning: entry.endedAt === null,
     label: entryLabel(entry, projects),
     startedAt: entry.startedAt,
     timeRange: timeRangeText(entry.startedAt, entry.endedAt),

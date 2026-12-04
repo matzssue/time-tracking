@@ -1,7 +1,13 @@
 export { Temporal } from "temporal-polyfill";
 export { COMPANY_TIME_ZONE } from "./time/company-time-zone";
 export { cutToMinute, minutesBetween, type TimeSpan } from "./time/instants";
-export { dayAfter, dayBounds, instantAtLocalTime, localDateOf } from "./time/days";
+export { dayAfter, dayBounds, instantAtLocalTime, isAfterToday, localDateOf } from "./time/days";
+export {
+  instantInWorkDay,
+  workDayStartOf,
+  type WorkDayStart,
+  type WorkDayTime,
+} from "./time/work-day-times";
 export {
   addIsoWeeks,
   hasWeekStarted,

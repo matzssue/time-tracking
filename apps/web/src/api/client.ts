@@ -1,10 +1,10 @@
 import { errorResponseSchema } from "@time-tracking/shared";
 
-type ResponseSchema<Data> = {
+export type SafeParseSchema<Data> = {
   safeParse: (input: unknown) => { success: true; data: Data } | { success: false };
 };
 
-type RequestOptions = { method?: "GET" | "POST"; body?: unknown };
+type RequestOptions = { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: unknown };
 
 export const SESSION_ENDED_EVENT = "session-ended";
 
@@ -79,7 +79,7 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
 
 export async function requestData<Data>(
   path: string,
-  schema: ResponseSchema<Data>,
+  schema: SafeParseSchema<Data>,
   options: RequestOptions = {},
 ): Promise<Data> {
   const response = await send(path, options);

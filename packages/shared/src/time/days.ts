@@ -18,6 +18,10 @@ export function dayAfter(date: Temporal.PlainDate): Temporal.PlainDate {
   return date.add({ days: 1 });
 }
 
+export function isAfterToday(date: Temporal.PlainDate, now: Temporal.Instant): boolean {
+  return Temporal.PlainDate.compare(date, localDateOf(now)) > 0;
+}
+
 export function instantAtLocalTime(date: Temporal.PlainDate, localTime: string): Temporal.Instant {
   return date
     .toPlainDateTime(Temporal.PlainTime.from(localTime))

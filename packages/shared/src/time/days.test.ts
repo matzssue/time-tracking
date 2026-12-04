@@ -4,6 +4,7 @@ import {
   Temporal,
   dayBounds,
   instantAtLocalTime,
+  isAfterToday,
   isoWeekOf,
   localDateOf,
   minutesBetween,
@@ -71,6 +72,15 @@ describe("instantAtLocalTime", () => {
 
   it("R-4.10.6 rejects 02:30 on 2026-03-29, which does not exist in Berlin", () => {
     expect(() => instantAtLocalTime(date("2026-03-29"), "02:30")).toThrow(RangeError);
+  });
+});
+
+describe("isAfterToday", () => {
+  it("R-4.4.7 counts a date as after today only from the next Berlin day on, even when UTC is still a day behind", () => {
+    const now = berlin("2026-12-08T00:30");
+
+    expect(isAfterToday(date("2026-12-08"), now)).toBe(false);
+    expect(isAfterToday(date("2026-12-09"), now)).toBe(true);
   });
 });
 
