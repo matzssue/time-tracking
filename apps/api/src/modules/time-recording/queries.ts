@@ -1,51 +1,16 @@
-import {
-  netMinutes,
-  type Break,
-  type Temporal,
-  type TimeEntry,
-  type Today,
-  type WorkDay,
-} from "@time-tracking/shared";
+import { netMinutes, type Temporal, type Today } from "@time-tracking/shared";
 import { and, eq, isNull } from "drizzle-orm";
 import type { Transaction } from "../../db/client";
 import { fromDatabaseInstant } from "../../db/instants";
 import { breaks, timeEntries, workDays } from "../../db/schema";
-
-export type WorkDayRow = typeof workDays.$inferSelect;
-export type BreakRow = typeof breaks.$inferSelect;
-export type TimeEntryRow = typeof timeEntries.$inferSelect;
-
-function isoStringOrNull(instant: Date | null): string | null {
-  return instant === null ? null : instant.toISOString();
-}
-
-export function workDayView(row: WorkDayRow): WorkDay {
-  return {
-    id: row.id,
-    clockedInAt: row.clockedInAt.toISOString(),
-    clockedOutAt: isoStringOrNull(row.clockedOutAt),
-  };
-}
-
-export function breakView(row: BreakRow): Break {
-  return {
-    id: row.id,
-    workDayId: row.workDayId,
-    startedAt: row.startedAt.toISOString(),
-    endedAt: isoStringOrNull(row.endedAt),
-  };
-}
-
-export function timeEntryView(row: TimeEntryRow): TimeEntry {
-  return {
-    id: row.id,
-    workDayId: row.workDayId,
-    projectId: row.projectId,
-    category: row.category,
-    startedAt: row.startedAt.toISOString(),
-    endedAt: isoStringOrNull(row.endedAt),
-  };
-}
+import {
+  breakView,
+  timeEntryView,
+  workDayView,
+  type BreakRow,
+  type TimeEntryRow,
+  type WorkDayRow,
+} from "../../time-data/views";
 
 export async function findOpenWorkDay(
   tx: Transaction,

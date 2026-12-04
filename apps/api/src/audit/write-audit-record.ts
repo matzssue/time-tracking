@@ -1,0 +1,31 @@
+import type { AuditAction, IsoWeek, Temporal } from "@time-tracking/shared";
+import type { Transaction } from "../db/client";
+import { toDatabaseInstant } from "../db/instants";
+import { auditLog } from "../db/schema";
+
+export type AuditRecord = {
+  occurredAt: Temporal.Instant;
+  actorId: string;
+  subjectUserId: string;
+  action: AuditAction;
+  entityId: string;
+  week: IsoWeek;
+  reason: string | null;
+  oldValue?: unknown;
+  newValue?: unknown;
+};
+
+export async function writeAuditRecord(tx: Transaction, record: AuditRecord): Promise<void> {
+  await tx.insert(auditLog).values({
+    occurredAt: toDatabaseInstant(record.occurredAt),
+    actorId: record.actorId,
+    subjectUserId: record.subjectUserId,
+    action: record.action,
+    entityId: record.entityId,
+    isoYear: record.week.isoYear,
+    isoWeek: record.week.isoWeek,
+    oldValue: record.oldValue ?? null,
+    newValue: record.newValue ?? null,
+    reason: record.reason,
+  });
+}

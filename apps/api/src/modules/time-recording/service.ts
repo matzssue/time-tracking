@@ -3,7 +3,6 @@ import {
   isoWeekOf,
   localDateOf,
   minutesBetween,
-  type AuditAction,
   type EntryCategory,
   type IsoWeek,
   type StartTimerRequest,
@@ -12,42 +11,38 @@ import {
   type User,
 } from "@time-tracking/shared";
 import { and, eq } from "drizzle-orm";
+import { writeAuditRecord, type AuditRecord } from "../../audit/write-audit-record";
 import { canRecordTime } from "../../authorization/policies";
 import type { Clock } from "../../clock";
 import type { Database, Transaction } from "../../db/client";
 import { fromDatabaseInstant, toDatabaseInstant } from "../../db/instants";
 import { lockOwner } from "../../db/lock-owner";
-import {
-  auditLog,
-  breaks,
-  projectMembers,
-  timeEntries,
-  timesheets,
-  workDays,
-} from "../../db/schema";
+import { breaks, projectMembers, timeEntries, workDays } from "../../db/schema";
 import { DomainError, type ErrorCode } from "../../errors";
 import {
   breakView,
-  findOpenWorkDay,
-  findRunningBreak,
-  findRunningEntry,
-  loadToday,
   timeEntryView,
   workDayView,
   type BreakRow,
   type TimeEntryRow,
   type WorkDayRow,
-} from "./queries";
+} from "../../time-data/views";
+import { ensureWeekIsOpen, weekOfWorkDay } from "../../time-data/week";
+import { findOpenWorkDay, findRunningBreak, findRunningEntry, loadToday } from "./queries";
 
 type Change = { tx: Transaction; actor: User; now: Temporal.Instant };
 
-type AuditRecord = {
-  action: AuditAction;
-  entityId: string;
-  week: IsoWeek;
-  oldValue?: unknown;
-  newValue?: unknown;
-};
+type RecordingAudit = Pick<AuditRecord, "action" | "entityId" | "week" | "oldValue" | "newValue">;
+
+function auditRecording(change: Change, record: RecordingAudit): Promise<void> {
+  return writeAuditRecord(change.tx, {
+    ...record,
+    occurredAt: change.now,
+    actorId: change.actor.id,
+    subjectUserId: change.actor.id,
+    reason: null,
+  });
+}
 
 function ensureCanRecordTime(actor: User): void {
   if (canRecordTime(actor) === "forbidden") {
@@ -71,30 +66,12 @@ async function recordTime(
   });
 }
 
-async function writeAuditRecord(change: Change, record: AuditRecord): Promise<void> {
-  await change.tx.insert(auditLog).values({
-    occurredAt: toDatabaseInstant(change.now),
-    actorId: change.actor.id,
-    subjectUserId: change.actor.id,
-    action: record.action,
-    entityId: record.entityId,
-    isoYear: record.week.isoYear,
-    isoWeek: record.week.isoWeek,
-    oldValue: record.oldValue ?? null,
-    newValue: record.newValue ?? null,
-  });
-}
-
 function onlyRow<Row>(rows: Row[]): Row {
   const [row] = rows;
   if (row === undefined) {
     throw new Error("The statement returned no row.");
   }
   return row;
-}
-
-function weekOfWorkDay(workDay: WorkDayRow): IsoWeek {
-  return isoWeekOf(localDateOf(fromDatabaseInstant(workDay.clockedInAt)));
 }
 
 function wouldHaveZeroLength(startedAt: Date, now: Temporal.Instant): boolean {
@@ -109,20 +86,6 @@ async function requireOpenWorkDay(change: Change, errorCode: ErrorCode): Promise
   return workDay;
 }
 
-async function ensureWeekIsOpen(change: Change, week: IsoWeek): Promise<void> {
-  const timesheet = await change.tx.query.timesheets.findFirst({
-    columns: { status: true },
-    where: and(
-      eq(timesheets.userId, change.actor.id),
-      eq(timesheets.isoYear, week.isoYear),
-      eq(timesheets.isoWeek, week.isoWeek),
-    ),
-  });
-  if (timesheet !== undefined && timesheet.status !== "open") {
-    throw new DomainError("WEEK_LOCKED");
-  }
-}
-
 async function ensureProjectMember(change: Change, projectId: string): Promise<void> {
   const membership = await change.tx.query.projectMembers.findFirst({
     where: and(eq(projectMembers.projectId, projectId), eq(projectMembers.userId, change.actor.id)),
@@ -135,7 +98,7 @@ async function ensureProjectMember(change: Change, projectId: string): Promise<v
 async function closeEntry(change: Change, week: IsoWeek, entry: TimeEntryRow): Promise<void> {
   if (wouldHaveZeroLength(entry.startedAt, change.now)) {
     await change.tx.delete(timeEntries).where(eq(timeEntries.id, entry.id));
-    await writeAuditRecord(change, {
+    await auditRecording(change, {
       action: "time_entry.discarded",
       entityId: entry.id,
       week,
@@ -150,7 +113,7 @@ async function closeEntry(change: Change, week: IsoWeek, entry: TimeEntryRow): P
       .where(eq(timeEntries.id, entry.id))
       .returning(),
   );
-  await writeAuditRecord(change, {
+  await auditRecording(change, {
     action: "time_entry.stopped",
     entityId: entry.id,
     week,
@@ -162,7 +125,7 @@ async function closeEntry(change: Change, week: IsoWeek, entry: TimeEntryRow): P
 async function closeBreak(change: Change, week: IsoWeek, breakRow: BreakRow): Promise<void> {
   if (wouldHaveZeroLength(breakRow.startedAt, change.now)) {
     await change.tx.delete(breaks).where(eq(breaks.id, breakRow.id));
-    await writeAuditRecord(change, {
+    await auditRecording(change, {
       action: "break.discarded",
       entityId: breakRow.id,
       week,
@@ -177,7 +140,7 @@ async function closeBreak(change: Change, week: IsoWeek, breakRow: BreakRow): Pr
       .where(eq(breaks.id, breakRow.id))
       .returning(),
   );
-  await writeAuditRecord(change, {
+  await auditRecording(change, {
     action: "break.ended",
     entityId: breakRow.id,
     week,
@@ -189,7 +152,7 @@ async function closeBreak(change: Change, week: IsoWeek, breakRow: BreakRow): Pr
 async function closeWorkDay(change: Change, week: IsoWeek, workDay: WorkDayRow): Promise<void> {
   if (wouldHaveZeroLength(workDay.clockedInAt, change.now)) {
     await change.tx.delete(workDays).where(eq(workDays.id, workDay.id));
-    await writeAuditRecord(change, {
+    await auditRecording(change, {
       action: "work_day.discarded",
       entityId: workDay.id,
       week,
@@ -204,7 +167,7 @@ async function closeWorkDay(change: Change, week: IsoWeek, workDay: WorkDayRow):
       .where(eq(workDays.id, workDay.id))
       .returning(),
   );
-  await writeAuditRecord(change, {
+  await auditRecording(change, {
     action: "work_day.clocked_out",
     entityId: workDay.id,
     week,
@@ -248,18 +211,18 @@ export async function getToday(db: Database, clock: Clock, actor: User): Promise
 
 export async function clockIn(db: Database, clock: Clock, actor: User): Promise<Today> {
   return recordTime(db, clock, actor, async (change) => {
-    if ((await findOpenWorkDay(change.tx, actor.id)) !== undefined) {
+    if ((await findOpenWorkDay(change.tx, change.actor.id)) !== undefined) {
       throw new DomainError("ALREADY_CLOCKED_IN");
     }
     const week = isoWeekOf(localDateOf(change.now));
-    await ensureWeekIsOpen(change, week);
+    await ensureWeekIsOpen(change.tx, change.actor.id, week);
     const workDay = onlyRow(
       await change.tx
         .insert(workDays)
-        .values({ userId: actor.id, clockedInAt: toDatabaseInstant(change.now) })
+        .values({ userId: change.actor.id, clockedInAt: toDatabaseInstant(change.now) })
         .returning(),
     );
-    await writeAuditRecord(change, {
+    await auditRecording(change, {
       action: "work_day.clocked_in",
       entityId: workDay.id,
       week,
@@ -287,7 +250,7 @@ export async function startTimer(
   return recordTime(db, clock, actor, async (change) => {
     const workDay = await requireOpenWorkDay(change, "NOT_CLOCKED_IN");
     const week = weekOfWorkDay(workDay);
-    await ensureWeekIsOpen(change, week);
+    await ensureWeekIsOpen(change.tx, change.actor.id, week);
     const target = await entryTarget(change, request);
     await endRunningBreak(change, week, workDay.id);
     await stopRunningEntry(change, week, workDay.id);
@@ -295,14 +258,14 @@ export async function startTimer(
       await change.tx
         .insert(timeEntries)
         .values({
-          userId: actor.id,
+          userId: change.actor.id,
           workDayId: workDay.id,
           ...target,
           startedAt: toDatabaseInstant(change.now),
         })
         .returning(),
     );
-    await writeAuditRecord(change, {
+    await auditRecording(change, {
       action: "time_entry.started",
       entityId: entry.id,
       week,
@@ -326,7 +289,7 @@ export async function startBreak(db: Database, clock: Clock, actor: User): Promi
   return recordTime(db, clock, actor, async (change) => {
     const workDay = await requireOpenWorkDay(change, "NOT_CLOCKED_IN");
     const week = weekOfWorkDay(workDay);
-    await ensureWeekIsOpen(change, week);
+    await ensureWeekIsOpen(change.tx, change.actor.id, week);
     if ((await findRunningBreak(change.tx, workDay.id)) !== undefined) {
       throw new DomainError("BREAK_ALREADY_RUNNING");
     }
@@ -335,13 +298,13 @@ export async function startBreak(db: Database, clock: Clock, actor: User): Promi
       await change.tx
         .insert(breaks)
         .values({
-          userId: actor.id,
+          userId: change.actor.id,
           workDayId: workDay.id,
           startedAt: toDatabaseInstant(change.now),
         })
         .returning(),
     );
-    await writeAuditRecord(change, {
+    await auditRecording(change, {
       action: "break.started",
       entityId: breakRow.id,
       week,
