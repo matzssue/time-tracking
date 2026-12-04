@@ -215,3 +215,7 @@ The project was built with Claude Code. The agents, skills and path rules are in
 - Every feature was reviewed by a separate review agent before it landed.
 - The result was also checked by hand, including in the browser at 360 px and 1280 px.
 - The developer approved every commit.
+
+## License
+
+The code is shared only for evaluation in a recruitment process. Any other use needs the author's written permission. See [LICENSE](LICENSE).
