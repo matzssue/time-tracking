@@ -2,7 +2,15 @@ export { Temporal } from "temporal-polyfill";
 export { COMPANY_TIME_ZONE } from "./time/company-time-zone";
 export { cutToMinute, minutesBetween, type TimeSpan } from "./time/instants";
 export { dayBounds, localDateOf } from "./time/days";
-export { isoWeekOf, weekBounds, weekDates, weeksInIsoYear, type IsoWeek } from "./time/weeks";
+export {
+  hasWeekStarted,
+  isExistingIsoWeek,
+  isoWeekOf,
+  weekBounds,
+  weekDates,
+  weeksInIsoYear,
+  type IsoWeek,
+} from "./time/weeks";
 export { dayBreakdown, netMinutes, type DayBreakdown, type WorkDayTimes } from "./time/net-time";
 export { dailyTargetMinutes, weeklyTargetMinutes, type WorkModel } from "./time/targets";
 export { overtimeBalanceMinutes } from "./time/overtime";
@@ -45,11 +53,32 @@ export {
   type Today,
   type WorkDay,
 } from "./schemas/time-recording";
+export {
+  auditRecordSchema,
+  projectTotalSchema,
+  rejectWeekRequestSchema,
+  reopenWeekRequestSchema,
+  submittedWeekSchema,
+  submittedWeeksQuerySchema,
+  submittedWeeksResponseSchema,
+  timesheetWeekSchema,
+  weekDaySchema,
+  weekParamsSchema,
+  type AuditRecord,
+  type ProjectTotal,
+  type RejectWeekRequest,
+  type ReopenWeekRequest,
+  type SubmittedWeek,
+  type TimesheetWeek,
+  type WeekDay,
+  type WeekParams,
+} from "./schemas/timesheets";
 export { teamResponseSchema, userSchema, type TeamResponse, type User } from "./schemas/users";
 export {
   AUDIT_ACTIONS,
   AUDIT_ACTIONS_REQUIRING_REASON,
   ENTRY_CATEGORIES,
+  MANUAL_CHANGE_ACTIONS,
   TIMESHEET_STATUSES,
   USER_ROLES,
   type AuditAction,

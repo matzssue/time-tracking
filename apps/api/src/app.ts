@@ -11,6 +11,7 @@ import { projectRoutes } from "./modules/projects/routes";
 import { sessionRoutes } from "./modules/session/routes";
 import { teamRoutes } from "./modules/team/routes";
 import { timeRecordingRoutes } from "./modules/time-recording/routes";
+import { timesheetRoutes } from "./modules/timesheets/routes";
 
 export type AppDependencies = {
   db: Database;
@@ -37,6 +38,7 @@ export function buildApp(dependencies: AppDependencies): FastifyInstance {
   void app.register(teamRoutes(dependencies.db));
   void app.register(timeRecordingRoutes(dependencies.db, dependencies.clock));
   void app.register(manualChangeRoutes(dependencies.db, dependencies.clock));
+  void app.register(timesheetRoutes(dependencies.db, dependencies.clock));
 
   return app;
 }

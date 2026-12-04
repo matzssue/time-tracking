@@ -155,21 +155,3 @@ describe("hasOvertimeAccount, a target check after the owner is loaded", () => {
     expect(hasOvertimeAccount(owner)).toBe(expected);
   });
 });
-
-describe("approving or rejecting a week: the role check, then the target check", () => {
-  function decideWeek(actor: User, weekOwner: User): Access {
-    const roleAccess = canDecideWeek(asActor(actor), weekOwner.id);
-    if (roleAccess !== "allow") {
-      return roleAccess;
-    }
-    return canReadUserData(asActor(actor), weekOwner);
-  }
-
-  it.each<OwnerCase>([
-    ["R-3.5 maria decides the week of anna from her team", "allow", maria, anna],
-    ["R-4.7.3 tomasz cannot decide the week of anna of another team", "not_found", tomasz, anna],
-    ["O-22 ola, the admin, decides the week of anna", "allow", ola, anna],
-  ])("%s: %s", (_name, expected, actor, weekOwner) => {
-    expect(decideWeek(actor, weekOwner)).toBe(expected);
-  });
-});

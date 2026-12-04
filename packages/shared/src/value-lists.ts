@@ -35,7 +35,7 @@ export const AUDIT_ACTIONS = [
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
-export const AUDIT_ACTIONS_REQUIRING_REASON = [
+export const MANUAL_CHANGE_ACTIONS = [
   "work_day.created",
   "work_day.updated",
   "work_day.deleted",
@@ -45,6 +45,10 @@ export const AUDIT_ACTIONS_REQUIRING_REASON = [
   "time_entry.created",
   "time_entry.updated",
   "time_entry.deleted",
+] as const satisfies readonly AuditAction[];
+
+export const AUDIT_ACTIONS_REQUIRING_REASON = [
+  ...MANUAL_CHANGE_ACTIONS,
   "timesheet.rejected",
   "timesheet.reopened",
   "overtime.corrected",

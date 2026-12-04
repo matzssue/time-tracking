@@ -1,0 +1,94 @@
+import { z } from "zod";
+import { ENTRY_CATEGORIES, TIMESHEET_STATUSES } from "../value-lists";
+import { breakSchema, timeEntrySchema, workDaySchema } from "./time-recording";
+
+export const weekParamsSchema = z.object({
+  userId: z.uuid(),
+  isoYear: z.coerce.number().int().min(1).max(9999),
+  isoWeek: z.coerce.number().int(),
+});
+
+export type WeekParams = z.infer<typeof weekParamsSchema>;
+
+export const rejectWeekRequestSchema = z.object({
+  comment: z.string().trim().min(1).max(500),
+});
+
+export type RejectWeekRequest = z.infer<typeof rejectWeekRequestSchema>;
+
+export const reopenWeekRequestSchema = z.object({
+  reason: z.string().trim().min(1).max(500),
+});
+
+export type ReopenWeekRequest = z.infer<typeof reopenWeekRequestSchema>;
+
+export const weekDaySchema = z.object({
+  date: z.iso.date(),
+  workDays: z.array(
+    z.object({
+      workDay: workDaySchema,
+      breaks: z.array(breakSchema),
+      entries: z.array(timeEntrySchema),
+    }),
+  ),
+  netMinutes: z.int().nonnegative(),
+  targetMinutes: z.int().nonnegative(),
+});
+
+export type WeekDay = z.infer<typeof weekDaySchema>;
+
+export const auditRecordSchema = z.object({
+  id: z.int(),
+  occurredAt: z.iso.datetime(),
+  actor: z.object({ id: z.uuid(), name: z.string() }),
+  action: z.string(),
+  entityId: z.uuid(),
+  oldValue: z.unknown(),
+  newValue: z.unknown(),
+  reason: z.string().nullable(),
+});
+
+export type AuditRecord = z.infer<typeof auditRecordSchema>;
+
+export const projectTotalSchema = z.object({
+  projectId: z.uuid().nullable(),
+  category: z.enum(ENTRY_CATEGORIES).nullable(),
+  minutes: z.int().nonnegative(),
+});
+
+export type ProjectTotal = z.infer<typeof projectTotalSchema>;
+
+export const timesheetWeekSchema = z.object({
+  userId: z.uuid(),
+  isoYear: z.int(),
+  isoWeek: z.int(),
+  status: z.enum(TIMESHEET_STATUSES),
+  submittedAt: z.iso.datetime().nullable(),
+  decidedAt: z.iso.datetime().nullable(),
+  rejectionComment: z.string().nullable(),
+  days: z.array(weekDaySchema).length(7),
+  totalsByProject: z.array(projectTotalSchema),
+  unassignedMinutes: z.int().nonnegative(),
+  targetMinutes: z.int().nonnegative(),
+  actualMinutes: z.int().nonnegative(),
+  differenceMinutes: z.int(),
+  manualChanges: z.array(auditRecordSchema),
+});
+
+export type TimesheetWeek = z.infer<typeof timesheetWeekSchema>;
+
+export const submittedWeeksQuerySchema = z.object({
+  status: z.literal("submitted"),
+});
+
+export const submittedWeekSchema = z.object({
+  userId: z.uuid(),
+  userName: z.string(),
+  isoYear: z.int(),
+  isoWeek: z.int(),
+  submittedAt: z.iso.datetime(),
+});
+
+export type SubmittedWeek = z.infer<typeof submittedWeekSchema>;
+
+export const submittedWeeksResponseSchema = z.array(submittedWeekSchema);

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   Temporal,
+  hasWeekStarted,
   isoWeekOf,
   minutesBetween,
   weekBounds,
@@ -92,5 +93,14 @@ describe("weekBounds", () => {
 
     expect(spanText(bounds)).toBe("2026-10-18T22:00:00Z / 2026-10-25T23:00:00Z");
     expect(minutesBetween(bounds.start, bounds.end)).toBe(10140);
+  });
+});
+
+describe("hasWeekStarted", () => {
+  it("O-27 2026-W50 has not started at Sunday 23:59 Berlin and has started at Monday 00:00 Berlin", () => {
+    const week = { isoYear: 2026, isoWeek: 50 };
+
+    expect(hasWeekStarted(week, Temporal.Instant.from("2026-12-06T22:59:00Z"))).toBe(false);
+    expect(hasWeekStarted(week, Temporal.Instant.from("2026-12-06T23:00:00Z"))).toBe(true);
   });
 });

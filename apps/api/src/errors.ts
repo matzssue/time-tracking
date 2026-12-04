@@ -10,6 +10,8 @@ const errorDefinitions = {
     message: "The end must be at least one minute after the start.",
   },
   TIME_IN_FUTURE: { statusCode: 400, message: "The time cannot end in the future." },
+  INVALID_WEEK: { statusCode: 400, message: "This ISO week does not exist." },
+  WEEK_IN_FUTURE: { statusCode: 400, message: "This week has not started yet." },
   UNAUTHENTICATED: { statusCode: 401, message: "Sign in to continue." },
   FORBIDDEN: { statusCode: 403, message: "Your role does not allow this action." },
   NOT_FOUND: { statusCode: 404, message: "The requested resource was not found." },
@@ -27,6 +29,14 @@ const errorDefinitions = {
   WEEK_LOCKED: {
     statusCode: 409,
     message: "This week is not open, so its time cannot be changed.",
+  },
+  WORK_DAY_OPEN: {
+    statusCode: 409,
+    message: "A work day in this week is still open. Clock out first.",
+  },
+  INVALID_STATUS: {
+    statusCode: 409,
+    message: "The week is not in the status this action needs.",
   },
   TIME_OVERLAP: {
     statusCode: 409,

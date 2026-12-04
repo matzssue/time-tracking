@@ -64,7 +64,7 @@ type WeekDay = {
   date: string;                    // YYYY-MM-DD, Monday to Sunday
   workDays: { workDay: WorkDay; breaks: Break[]; entries: TimeEntry[] }[];
   netMinutes: number;              // work days that start on this date (O-24)
-  targetMinutes: number;
+  targetMinutes: number;           // from the current work model, also in an approved week
 };
 type TimesheetWeek = {
   userId: string;
@@ -121,12 +121,12 @@ Errors: end not after start once cut to the minute, `INVALID_TIME_RANGE` 400; en
 
 | Method and path | Who | Body | Result |
 | --- | --- | --- | --- |
-| `GET /timesheets/:userId/:isoYear/:isoWeek` | owner, their manager, admin | | `200` status, rejection comment, days (work days, breaks, entries), totals per day and per project, Unassigned, target, actual, difference, manual changes with their reasons |
-| `POST .../submit` | owner | | `200`. `WEEK_IN_FUTURE` 400, `WORK_DAY_OPEN` 409, `INVALID_STATUS` 409 |
-| `POST .../approve` | owner's manager, admin | | `200`, saves target and actual minutes. Own week 403, `INVALID_STATUS` 409 |
-| `POST .../reject` | owner's manager, admin | `{ comment }` | `200`. Own week 403, `INVALID_STATUS` 409 |
-| `POST .../reopen` | admin | `{ reason }` | `200`, approved → open. `INVALID_STATUS` 409 |
-| `POST .../reopen-rejected` | owner | | `200`, rejected → open, the comment stays until the next submit. `INVALID_STATUS` 409 |
+| `GET /timesheets/:userId/:isoYear/:isoWeek` | owner, their manager, admin | | `200` status, rejection comment, days (work days, breaks, entries), totals per day and per project, Unassigned, target, actual, difference, manual changes with their reasons. `INVALID_WEEK` 400 |
+| `POST .../submit` | owner | | `200`. `INVALID_WEEK` 400, `WEEK_IN_FUTURE` 400, `WORK_DAY_OPEN` 409, `INVALID_STATUS` 409 |
+| `POST .../approve` | owner's manager, admin | | `200`, saves target and actual minutes. Own week 403, `INVALID_WEEK` 400, `INVALID_STATUS` 409 |
+| `POST .../reject` | owner's manager, admin | `{ comment }` | `200`. Own week 403, `INVALID_WEEK` 400, `INVALID_STATUS` 409 |
+| `POST .../reopen` | admin | `{ reason }` | `200`, approved → open. `INVALID_WEEK` 400, `INVALID_STATUS` 409 |
+| `POST .../reopen-rejected` | owner | | `200`, rejected → open, the comment stays until the next submit. `INVALID_WEEK` 400, `INVALID_STATUS` 409 |
 | `GET /timesheets?status=submitted` | manager, admin | | `200` submitted weeks of the team (manager) or of everyone (admin) |
 
 ## Overtime

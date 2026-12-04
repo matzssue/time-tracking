@@ -20,8 +20,12 @@ export function weeksInIsoYear(isoYear: number): number {
   return isoWeekOf(lastWeekDate).isoWeek;
 }
 
+export function isExistingIsoWeek(week: IsoWeek): boolean {
+  return week.isoWeek >= 1 && week.isoWeek <= weeksInIsoYear(week.isoYear);
+}
+
 function mondayOf(week: IsoWeek): Temporal.PlainDate {
-  if (week.isoWeek < 1 || week.isoWeek > weeksInIsoYear(week.isoYear)) {
+  if (!isExistingIsoWeek(week)) {
     throw new RangeError(`Week ${String(week.isoYear)}-W${String(week.isoWeek)} does not exist`);
   }
   const dateInFirstWeek = Temporal.PlainDate.from({ year: week.isoYear, month: 1, day: 4 });
@@ -41,4 +45,8 @@ export function weekDates(week: IsoWeek): Temporal.PlainDate[] {
 export function weekBounds(week: IsoWeek): TimeSpan {
   const monday = mondayOf(week);
   return { start: startOfDay(monday), end: startOfDay(monday.add({ weeks: 1 })) };
+}
+
+export function hasWeekStarted(week: IsoWeek, now: Temporal.Instant): boolean {
+  return Temporal.Instant.compare(now, weekBounds(week).start) >= 0;
 }
