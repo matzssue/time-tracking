@@ -140,6 +140,7 @@ describe("GET /api/timesheets/:userId/:isoYear/:isoWeek", () => {
         targetMinutes: dailyTargets[index],
       })),
       totalsByProject: [],
+      projects: [],
       unassignedMinutes: 0,
       targetMinutes: 2400,
       actualMinutes: 0,
@@ -212,6 +213,14 @@ describe("GET /api/timesheets/:userId/:isoYear/:isoWeek", () => {
       targetMinutes: 2400,
       differenceMinutes: -1530,
     });
+  });
+
+  it("R-3.4 names the week's projects for the owner's manager, who is not a member of them", async () => {
+    const { projectId } = await recordAnnasWeek49();
+
+    const week = await getWeek(team.maria.id, team.anna.id, W49);
+
+    expect(week.projects).toEqual([{ id: projectId, name: "Harbour Bridge" }]);
   });
 
   it("O-24 counts a night shift and its after-midnight entry on Sunday in 2026-W48", async () => {

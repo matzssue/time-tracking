@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ENTRY_CATEGORIES, TIMESHEET_STATUSES } from "../value-lists";
+import { projectSchema } from "./projects";
 import { reasonSchema } from "./reason";
 import { breakSchema, timeEntrySchema, workDaySchema } from "./time-recording";
 
@@ -69,6 +70,7 @@ export const timesheetWeekSchema = z.object({
   rejectionComment: z.string().nullable(),
   days: z.array(weekDaySchema).length(7),
   totalsByProject: z.array(projectTotalSchema),
+  projects: z.array(projectSchema),
   unassignedMinutes: z.int().nonnegative(),
   targetMinutes: z.int().nonnegative(),
   actualMinutes: z.int().nonnegative(),

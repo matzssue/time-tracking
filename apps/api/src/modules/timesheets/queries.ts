@@ -6,6 +6,7 @@ import {
   weekDates,
   type AuditRecord,
   type IsoWeek,
+  type Project,
   type ProjectTotal,
   type TimesheetWeek,
   type WeekDay,
@@ -15,7 +16,7 @@ import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { auditRecordColumns, auditRecordView } from "../../audit/audit-record-view";
 import type { Transaction } from "../../db/client";
 import { fromDatabaseDate } from "../../db/instants";
-import { auditLog, users, workDays, workModels } from "../../db/schema";
+import { auditLog, projects, users, workDays, workModels } from "../../db/schema";
 import {
   breakView,
   isoStringOrNull,
@@ -169,6 +170,20 @@ function savedOrCalculatedTotals(
   return { targetMinutes: timesheet.targetMinutes, actualMinutes: timesheet.actualMinutes };
 }
 
+// Names come from the projects table, not from the viewer's memberships, so a manager
+// sees the names of projects they are not a member of.
+async function loadProjectsOfTotals(tx: Transaction, totals: ProjectTotal[]): Promise<Project[]> {
+  const projectIds = totals.flatMap((total) => (total.projectId === null ? [] : [total.projectId]));
+  if (projectIds.length === 0) {
+    return [];
+  }
+  return tx
+    .select({ id: projects.id, name: projects.name })
+    .from(projects)
+    .where(inArray(projects.id, projectIds))
+    .orderBy(asc(projects.name));
+}
+
 export async function loadTimesheetWeek(
   tx: Transaction,
   ownerId: string,
@@ -188,6 +203,7 @@ export async function loadTimesheetWeek(
     rejectionComment: timesheet?.rejectionComment ?? null,
     days: times.days,
     totalsByProject: times.totalsByProject,
+    projects: await loadProjectsOfTotals(tx, times.totalsByProject),
     unassignedMinutes: times.unassignedMinutes,
     targetMinutes,
     actualMinutes,
