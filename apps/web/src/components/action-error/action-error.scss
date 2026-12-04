@@ -1,0 +1,10 @@
+.action-error {
+  margin: var(--space-2) 0 0;
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+
+  &:empty {
+    margin: 0;
+  }
+}

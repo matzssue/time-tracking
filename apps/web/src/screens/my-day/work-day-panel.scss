@@ -1,0 +1,25 @@
+.work-day-panel {
+  padding: var(--space-5) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.work-day-panel__status {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.work-day-panel__net-time {
+  margin: var(--space-3) 0 0;
+  font-size: var(--font-size-timer);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.work-day-panel__hint {
+  margin: var(--space-1) 0 var(--space-5);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}

@@ -1,0 +1,22 @@
+.my-week-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.my-week-screen__days {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.my-week-screen__days-title {
+  margin: 0;
+  padding: var(--space-3) var(--space-4) 0;
+  font-size: var(--font-size-md);
+}
+
+.my-week-screen__empty {
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}

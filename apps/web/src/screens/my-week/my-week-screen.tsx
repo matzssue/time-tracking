@@ -1,0 +1,90 @@
+import type { IsoWeek, TimesheetWeek } from "@time-tracking/shared";
+import { useCallback, type ReactElement } from "react";
+import { fetchWeek } from "../../api/timesheets";
+import { ErrorPanel } from "../../components/error-panel/error-panel";
+import { Skeleton } from "../../components/skeleton/skeleton";
+import { StatusBadge } from "../../components/status-badge/status-badge";
+import { useRemoteData } from "../../hooks/use-remote-data";
+import type { ApplyWeek } from "./apply-week";
+import { ManualChanges } from "./manual-changes";
+import { RejectionNotice } from "./rejection-notice";
+import { SubmitPanel } from "./submit-panel";
+import { WeekDay } from "./week-day";
+import { WeekHeader } from "./week-header";
+import { WeekTotals } from "./week-totals";
+import "./my-week-screen.scss";
+
+type MyWeekScreenProps = {
+  userId: string;
+  week: IsoWeek;
+};
+
+function hasRecordedTime(timesheet: TimesheetWeek): boolean {
+  return timesheet.days.some((day) => day.workDays.length > 0);
+}
+
+function hasRejectionToShow(timesheet: TimesheetWeek): boolean {
+  return timesheet.status === "rejected" || timesheet.rejectionComment !== null;
+}
+
+export function MyWeekScreen({ userId, week }: MyWeekScreenProps): ReactElement {
+  const { isoYear, isoWeek } = week;
+  const loadTimesheet = useCallback(
+    () => fetchWeek(userId, { isoYear, isoWeek }),
+    [userId, isoYear, isoWeek],
+  );
+  const timesheetData = useRemoteData(loadTimesheet);
+
+  if (timesheetData.state.status === "loading") {
+    return (
+      <div className="my-week-screen">
+        <WeekHeader week={week} status={null} />
+        <Skeleton shapes={["block", "block", "block"]} />
+      </div>
+    );
+  }
+  if (timesheetData.state.status === "error") {
+    return (
+      <div className="my-week-screen">
+        <WeekHeader week={week} status={null} />
+        <ErrorPanel
+          title="This week could not be loaded."
+          error={timesheetData.state.error}
+          onRetry={timesheetData.retry}
+        />
+      </div>
+    );
+  }
+
+  const timesheet = timesheetData.state.data;
+  const showTimesheet = timesheetData.show;
+  const applyWeek: ApplyWeek = async (request) => {
+    showTimesheet(await request());
+  };
+
+  return (
+    <div className="my-week-screen">
+      <WeekHeader week={week} status={<StatusBadge status={timesheet.status} />} />
+      {hasRejectionToShow(timesheet) && (
+        <RejectionNotice timesheet={timesheet} applyWeek={applyWeek} />
+      )}
+      <section className="my-week-screen__days" aria-labelledby="my-week-days-title">
+        <h2 className="my-week-screen__days-title" id="my-week-days-title">
+          Days
+        </h2>
+        {hasRecordedTime(timesheet) ? (
+          timesheet.days.map((day) => (
+            <WeekDay key={day.date} day={day} projects={timesheet.projects} />
+          ))
+        ) : (
+          <p className="my-week-screen__empty">
+            No time recorded this week. Clock in on My day to record your time.
+          </p>
+        )}
+      </section>
+      <WeekTotals timesheet={timesheet} />
+      <ManualChanges changes={timesheet.manualChanges} />
+      <SubmitPanel timesheet={timesheet} applyWeek={applyWeek} />
+    </div>
+  );
+}

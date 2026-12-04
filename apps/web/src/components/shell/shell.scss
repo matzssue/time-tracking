@@ -1,0 +1,109 @@
+@use "../../styles/breakpoints";
+
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.shell__top-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--space-7);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+
+  @include breakpoints.wide {
+    padding: var(--space-2) var(--space-6);
+  }
+}
+
+.shell__product-name {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+
+  @include breakpoints.wide {
+    font-size: var(--font-size-lg);
+  }
+}
+
+.shell__navigation {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+
+  @include breakpoints.wide {
+    position: static;
+    align-self: stretch;
+    gap: var(--space-2);
+    border-top: 0;
+  }
+}
+
+.shell__navigation-link {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(var(--space-7) + var(--space-2));
+  padding: 0 var(--space-4);
+  border-top: 3px solid transparent;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  text-decoration: none;
+
+  @include breakpoints.wide {
+    flex: none;
+    min-height: 0;
+    border-top: 0;
+    border-bottom: 3px solid transparent;
+  }
+}
+
+.shell__navigation-link[aria-current="page"] {
+  border-top-color: var(--color-primary);
+  color: var(--color-primary);
+
+  @include breakpoints.wide {
+    border-bottom-color: var(--color-primary);
+  }
+}
+
+.shell__account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: auto;
+}
+
+.shell__user-name {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.shell__main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-4);
+
+  @include breakpoints.wide {
+    padding: var(--space-6);
+  }
+}
+
+.shell--with-navigation .shell__main {
+  padding-bottom: calc(var(--space-7) * 2);
+
+  @include breakpoints.wide {
+    padding-bottom: var(--space-6);
+  }
+}

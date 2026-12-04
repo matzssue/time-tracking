@@ -1,0 +1,10 @@
+.my-day-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.my-day-screen__title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}

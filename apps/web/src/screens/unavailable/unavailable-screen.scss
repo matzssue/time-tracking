@@ -1,0 +1,12 @@
+.unavailable-screen {
+  padding: var(--space-5) 0;
+}
+
+.unavailable-screen__message {
+  margin: 0 0 var(--space-3);
+}
+
+.unavailable-screen__link {
+  color: var(--color-primary);
+  font-weight: 600;
+}

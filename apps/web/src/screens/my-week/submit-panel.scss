@@ -1,0 +1,14 @@
+.submit-panel {
+  padding: var(--space-4) 0;
+}
+
+.submit-panel__hint {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.submit-panel__decision {
+  margin: 0;
+  color: var(--color-text-muted);
+}

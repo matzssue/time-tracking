@@ -4,7 +4,11 @@ import { defineConfig, loadEnv } from "vite";
 
 const repositoryRoot = path.resolve(import.meta.dirname, "../..");
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
+  if (command !== "serve") {
+    return { plugins: [react()] };
+  }
+
   const { API_PORT } = loadEnv(mode, repositoryRoot, "");
   if (!API_PORT) {
     throw new Error("API_PORT is missing. Copy .env.example to .env in the repository root.");

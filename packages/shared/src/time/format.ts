@@ -3,6 +3,22 @@ import { COMPANY_TIME_ZONE } from "./company-time-zone";
 
 const minutesPerHour = 60;
 
+const weekdayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
+const monthNames = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
 export function formatLocalTime(instant: Temporal.Instant): string {
   return instant
     .toZonedDateTimeISO(COMPANY_TIME_ZONE)
@@ -19,4 +35,10 @@ export function formatDuration(minutes: number): string {
   const hours = Math.floor(absoluteMinutes / minutesPerHour);
   const minutesOfHour = absoluteMinutes % minutesPerHour;
   return `${sign}${String(hours)}:${String(minutesOfHour).padStart(2, "0")}`;
+}
+
+export function formatDayLabel(date: Temporal.PlainDate): string {
+  const weekdayName = weekdayNames[date.dayOfWeek - 1] ?? "";
+  const monthName = monthNames[date.month - 1] ?? "";
+  return `${weekdayName} ${String(date.day)} ${monthName}`;
 }

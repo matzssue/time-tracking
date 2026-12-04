@@ -1,0 +1,33 @@
+@use "../../styles/breakpoints";
+
+.week-header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.week-header__title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+
+  @include breakpoints.wide {
+    font-size: var(--font-size-xl);
+  }
+}
+
+.week-header__dates {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.week-header__navigation {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+
+  @include breakpoints.wide {
+    display: flex;
+  }
+}

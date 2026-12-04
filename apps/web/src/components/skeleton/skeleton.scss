@@ -1,0 +1,52 @@
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.skeleton__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skeleton__shape {
+  display: block;
+  background: var(--color-border);
+  border-radius: var(--radius);
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+.skeleton__shape--line {
+  height: var(--font-size-md);
+  width: 60%;
+}
+
+.skeleton__shape--heading {
+  height: var(--font-size-xl);
+  width: 40%;
+}
+
+.skeleton__shape--timer {
+  height: var(--font-size-timer);
+  width: 50%;
+}
+
+.skeleton__shape--button {
+  height: var(--space-7);
+  width: 100%;
+}
+
+.skeleton__shape--block {
+  height: calc(var(--space-7) * 2);
+  width: 100%;
+}

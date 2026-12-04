@@ -16,7 +16,7 @@ export { dayBreakdown, netMinutes, type DayBreakdown, type WorkDayTimes } from "
 export { dailyTargetMinutes, weeklyTargetMinutes, type WorkModel } from "./time/targets";
 export { overtimeBalanceMinutes } from "./time/overtime";
 export { monthBounds } from "./time/months";
-export { formatDuration, formatLocalTime } from "./time/format";
+export { formatDayLabel, formatDuration, formatLocalTime } from "./time/format";
 export {
   auditLogQuerySchema,
   auditLogRecordSchema,
@@ -28,6 +28,7 @@ export {
   type UserHistoryParams,
 } from "./schemas/audit-log";
 export { approvedHoursQuerySchema, type ApprovedHoursQuery } from "./schemas/exports";
+export { errorResponseSchema, type ErrorResponse } from "./schemas/errors";
 export { healthResponseSchema, type HealthResponse } from "./schemas/health";
 export {
   approvedWeekTotalsSchema,

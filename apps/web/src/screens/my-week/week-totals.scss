@@ -1,0 +1,39 @@
+.week-totals {
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.week-totals__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-md);
+}
+
+.week-totals__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.week-totals__row {
+  border-top: 1px solid var(--color-border);
+}
+
+.week-totals__row--summary {
+  border-top: 2px solid var(--color-text);
+}
+
+.week-totals__row--difference {
+  font-weight: 700;
+}
+
+.week-totals__label {
+  padding: var(--space-2) 0;
+  font-weight: inherit;
+  text-align: left;
+}
+
+.week-totals__value {
+  padding: var(--space-2) 0;
+  text-align: right;
+}

@@ -1,0 +1,24 @@
+.status-badge {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid currentcolor;
+  border-radius: var(--radius);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.status-badge--open {
+  color: var(--color-text-muted);
+}
+
+.status-badge--submitted {
+  color: var(--color-warning);
+}
+
+.status-badge--approved {
+  color: var(--color-success);
+}
+
+.status-badge--rejected {
+  color: var(--color-danger);
+}

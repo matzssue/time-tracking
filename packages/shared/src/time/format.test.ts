@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDuration, formatLocalTime, Temporal } from "../index";
+import { formatDayLabel, formatDuration, formatLocalTime, Temporal } from "../index";
 
 describe("formatDuration", () => {
   it.each([
@@ -30,5 +30,11 @@ describe("formatLocalTime", () => {
   it("R-4.10.3 R-4.10.5 shows Berlin wall-clock time on both sides of the October clock change", () => {
     expect(formatLocalTime(Temporal.Instant.from("2026-10-24T23:00:00Z"))).toBe("01:00");
     expect(formatLocalTime(Temporal.Instant.from("2026-10-25T04:00:00Z"))).toBe("05:00");
+  });
+});
+
+describe("formatDayLabel", () => {
+  it("shows 2026-11-30 as Mon 30 Nov", () => {
+    expect(formatDayLabel(Temporal.PlainDate.from("2026-11-30"))).toBe("Mon 30 Nov");
   });
 });

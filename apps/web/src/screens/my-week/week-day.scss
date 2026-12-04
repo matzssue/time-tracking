@@ -1,0 +1,122 @@
+@use "../../styles/breakpoints";
+
+.week-day {
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.week-day__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.week-day__date {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.week-day__summary {
+  margin: 0;
+  text-align: right;
+}
+
+.week-day__net {
+  font-weight: 600;
+}
+
+.week-day__target {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.week-day__empty {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.week-day__table {
+  width: 100%;
+  margin-top: var(--space-2);
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+
+  @include breakpoints.wide {
+    table-layout: fixed;
+  }
+}
+
+.week-day__column--label {
+  width: 50%;
+}
+
+.week-day__column--time {
+  width: 30%;
+}
+
+.week-day__column--duration {
+  width: 20%;
+}
+
+.week-day__table-head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+
+  @include breakpoints.wide {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    color: var(--color-text-muted);
+    text-align: left;
+  }
+}
+
+.week-day__body {
+  display: block;
+
+  @include breakpoints.wide {
+    display: table-row-group;
+  }
+}
+
+.week-day__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  padding: var(--space-1) 0;
+  border-top: 1px solid var(--color-border);
+
+  @include breakpoints.wide {
+    display: table-row;
+  }
+}
+
+.week-day__row--break {
+  color: var(--color-text-muted);
+}
+
+.week-day__label {
+  font-weight: 600;
+
+  @include breakpoints.wide {
+    padding: var(--space-1) var(--space-3) var(--space-1) 0;
+  }
+}
+
+.week-day__time {
+  grid-column: 1;
+  color: var(--color-text-muted);
+}
+
+.week-day__duration {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+  text-align: right;
+}
