@@ -2,6 +2,7 @@ import type { IsoWeek, TimesheetWeek, User } from "@time-tracking/shared";
 import { useCallback, useEffect, useRef, type ReactElement } from "react";
 import { fetchTeam } from "../../api/team";
 import { fetchWeek } from "../../api/timesheets";
+import { EntryHistory } from "../../components/entry-history/entry-history";
 import { ErrorPanel } from "../../components/error-panel/error-panel";
 import { Skeleton } from "../../components/skeleton/skeleton";
 import { useRemoteData } from "../../hooks/use-remote-data";
@@ -87,38 +88,42 @@ export function TeamWeekScreen({ memberWeek, viewer }: TeamWeekScreenProps): Rea
     }
   };
 
-  const screenClassName = weekData.isUpdating
-    ? "team-week-screen team-week-screen--updating"
-    : "team-week-screen";
+  const weekClassName = weekData.isUpdating
+    ? "team-week-screen__week team-week-screen__week--updating"
+    : "team-week-screen__week";
 
-  // Keyed on the shown week, so an open dialog or an action error does not carry over to the next week.
+  // The week part is keyed on the shown week, so an open dialog or an action error does not carry
+  // over to the next week. The history is the same for every week of the person and stays mounted.
   return (
-    <div
-      key={teamWeekHash(timesheet.userId, timesheet)}
-      className={screenClassName}
-      aria-busy={weekData.isUpdating}
-    >
-      <WeekHeader
-        week={timesheet}
-        status={timesheet.status}
-        personName={ownerName}
-        {...headerLinks}
-      />
-      <ManualChanges changes={timesheet.manualChanges} projects={timesheet.projects} />
-      <WeekTotals timesheet={timesheet} />
-      <section className="team-week-screen__days" aria-labelledby="team-week-days-title">
-        <h2 className="team-week-screen__days-title" id="team-week-days-title">
-          Days
-        </h2>
-        {hasRecordedTime(timesheet) ? (
-          timesheet.days.map((day) => (
-            <WeekDay key={day.date} day={day} projects={timesheet.projects} />
-          ))
-        ) : (
-          <p className="team-week-screen__empty">No time recorded this week.</p>
-        )}
-      </section>
-      <WeekDecision timesheet={timesheet} viewer={viewer} applyWeek={applyWeek} />
+    <div className="team-week-screen">
+      <div
+        key={teamWeekHash(timesheet.userId, timesheet)}
+        className={weekClassName}
+        aria-busy={weekData.isUpdating}
+      >
+        <WeekHeader
+          week={timesheet}
+          status={timesheet.status}
+          personName={ownerName}
+          {...headerLinks}
+        />
+        <ManualChanges changes={timesheet.manualChanges} projects={timesheet.projects} />
+        <WeekTotals timesheet={timesheet} />
+        <section className="team-week-screen__days" aria-labelledby="team-week-days-title">
+          <h2 className="team-week-screen__days-title" id="team-week-days-title">
+            Days
+          </h2>
+          {hasRecordedTime(timesheet) ? (
+            timesheet.days.map((day) => (
+              <WeekDay key={day.date} day={day} projects={timesheet.projects} />
+            ))
+          ) : (
+            <p className="team-week-screen__empty">No time recorded this week.</p>
+          )}
+        </section>
+        <WeekDecision timesheet={timesheet} viewer={viewer} applyWeek={applyWeek} />
+      </div>
+      <EntryHistory key={timesheet.userId} userId={timesheet.userId} />
     </div>
   );
 }

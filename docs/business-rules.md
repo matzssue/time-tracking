@@ -140,7 +140,7 @@ The rules the module must follow. Each rule has an ID. Test names start with it,
 | R-4.8.12 | Audit records cannot be changed through the API. | done | api/test/audit-log/audit-log.test.ts (no route); api/test/db/0006-audit-log-append-only.test.ts |
 | R-4.8.13 | Audit records cannot be deleted through the API. | done | api/test/audit-log/audit-log.test.ts (no route); api/test/db/0006-audit-log-append-only.test.ts |
 | R-4.8.14 | The admin sees the whole audit log. | done | api/test/audit-log/audit-log.test.ts; UI: Admin |
-| R-4.8.15 | An employee sees the history of their own entries. | partial: the API returns the history of the user's work days, breaks and entries (`GET /users/:userId/history`). The screens show only this week's manual changes | api/test/audit-log/audit-log.test.ts; UI: My week |
+| R-4.8.15 | An employee sees the history of their own entries. | done | api/test/audit-log/audit-log.test.ts; UI: My week, Team |
 
 ## 4.9 Export
 

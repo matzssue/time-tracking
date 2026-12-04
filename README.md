@@ -146,7 +146,7 @@ Status codes (O-21)
 
 API responses
 
-- Responses name every project they refer to: the week view, and the audit log as `{ records, projects }`. A manager or admin sees project names without being a member. `GET /projects` stays 403 for an admin, who records no time (O-14).
+- Responses name every project they refer to: the week view, and the audit log and the history as `{ records, projects }`. A manager or admin sees project names without being a member. `GET /projects` stays 403 for an admin, who records no time (O-14).
 - The audit log and the history are paged with `before` and `limit` (default 50, maximum 200). The history of a user covers work days, breaks and entries, not week decisions or corrections.
 - The week view's manual changes leave out the records of discarded running entries.
 
@@ -166,7 +166,6 @@ Web app
 - Public holidays. They do not reduce the target hours (O-23).
 - Editing work models. They come from the seed, and there is no API.
 - Real authentication. A dev login that sets a signed cookie was enough for the task.
-- The employee's full history of their own entries on screen. The API has `GET /users/:userId/history`, but the screens show this week's manual changes.
 - Offline use.
 - Translations. The interface is in English.
 

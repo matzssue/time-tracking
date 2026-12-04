@@ -1,6 +1,7 @@
 import type { IsoWeek, TimesheetWeek } from "@time-tracking/shared";
 import { useCallback, useEffect, useRef, type ReactElement, type ReactNode } from "react";
 import { fetchWeek } from "../../api/timesheets";
+import { EntryHistory } from "../../components/entry-history/entry-history";
 import { ErrorPanel } from "../../components/error-panel/error-panel";
 import { Skeleton } from "../../components/skeleton/skeleton";
 import { useRemoteData } from "../../hooks/use-remote-data";
@@ -99,7 +100,8 @@ export function MyWeekScreen({ userId, week }: MyWeekScreenProps): ReactElement 
     : "my-week-screen__week";
 
   // The week part is keyed on the shown week, so open dialogs and action errors do not carry over
-  // to the next week. The overtime account is the same for every week and stays mounted.
+  // to the next week. The overtime account and the history are the same for every week and stay
+  // mounted.
   return (
     <div className="my-week-screen">
       <div key={weekHash(timesheet)} className={weekClassName} aria-busy={timesheetData.isUpdating}>
@@ -118,6 +120,7 @@ export function MyWeekScreen({ userId, week }: MyWeekScreenProps): ReactElement 
         <SubmitPanel timesheet={timesheet} applyWeek={applyWeek} />
       </div>
       <MyOvertime userId={userId} />
+      <EntryHistory userId={userId} revision={timesheet.manualChanges.length} />
     </div>
   );
 }
