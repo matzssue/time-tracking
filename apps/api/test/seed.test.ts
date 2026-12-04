@@ -1,9 +1,9 @@
 import { COMPANY_TIME_ZONE, Temporal } from "@time-tracking/shared";
-import { max } from "drizzle-orm";
+import { count, eq, max } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { loadTestDatabaseUrl } from "../src/config";
 import { createDatabase } from "../src/db/client";
-import { auditLog } from "../src/db/schema";
+import { auditLog, projects, timesheets, users } from "../src/db/schema";
 import { seedDemoData } from "../src/db/seed";
 
 const db = createDatabase(loadTestDatabaseUrl());
@@ -36,4 +36,22 @@ describe("seedDemoData", () => {
     },
     60_000,
   );
+
+  it("seeds the people, projects and weeks the task asks for", async () => {
+    await seedDemoData(db, berlin("2026-12-04T12:00"));
+
+    const roles = await db
+      .select({ role: users.role, people: count() })
+      .from(users)
+      .groupBy(users.role)
+      .orderBy(users.role);
+    expect(roles).toEqual([
+      { role: "admin", people: 1 },
+      { role: "employee", people: 6 },
+      { role: "manager", people: 2 },
+    ]);
+    expect(await db.$count(projects)).toBe(4);
+    expect(await db.$count(timesheets, eq(timesheets.status, "submitted"))).toBeGreaterThan(0);
+    expect(await db.$count(timesheets, eq(timesheets.status, "approved"))).toBeGreaterThan(0);
+  }, 60_000);
 });

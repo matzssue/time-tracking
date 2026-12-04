@@ -17,6 +17,7 @@ import {
 import { and, asc, eq, sql } from "drizzle-orm";
 import type { Clock } from "../clock";
 import { updateWorkDay } from "../modules/manual-changes/service";
+import { bookOvertimeCorrection } from "../modules/overtime/service";
 import {
   clockIn,
   clockOut,
@@ -37,7 +38,7 @@ const WEDNESDAY = 3;
 const THURSDAY = 4;
 const FRIDAY = 5;
 
-const PROJECT_KEYS = ["lindenhof", "kita", "bridge"] as const;
+const PROJECT_KEYS = ["lindenhof", "kita", "bridge", "fireStation"] as const;
 
 type ProjectKey = (typeof PROJECT_KEYS)[number];
 
@@ -45,6 +46,7 @@ const PROJECTS: Record<ProjectKey, string> = {
   lindenhof: "Wohnanlage Lindenhof, Leipzig",
   kita: "Kita Sonnenblick, Dresden",
   bridge: "Brückensanierung B6, Halle",
+  fireStation: "Feuerwache Nord, Magdeburg",
 };
 
 type Booking = { project: ProjectKey } | { category: EntryCategory };
@@ -179,7 +181,16 @@ const FOUR_DAY_WEEK: WorkModelData = { weeklyMinutes: 32 * 60, workingWeekdays: 
 
 const ADMIN_NAME = "Ola Nowak";
 
-const WORKER_KEYS = ["maria", "tomasz", "jonas", "piotr", "lena", "kamil", "stefan"] as const;
+const WORKER_KEYS = [
+  "maria",
+  "tomasz",
+  "jonas",
+  "piotr",
+  "lena",
+  "kamil",
+  "stefan",
+  "sophie",
+] as const;
 
 type WorkerKey = (typeof WORKER_KEYS)[number];
 
@@ -245,6 +256,14 @@ const WORKERS: Record<WorkerKey, Worker> = {
     workModel: FULL_TIME,
     usualDay: briefingDay("bridge"),
   },
+  sophie: {
+    name: "Sophie Wagner",
+    role: "employee",
+    manager: "tomasz",
+    projects: ["bridge", "fireStation"],
+    workModel: FULL_TIME,
+    usualDay: twoSitesDay("bridge", "fireStation"),
+  },
 };
 
 // R-4.5.8: the new model starts on Thursday of last week, so that week mixes both models.
@@ -299,11 +318,26 @@ const LAST_WEEK_CHANGES: WeekChanges = {
 const SUBMITTED_AT = "16:30";
 const DECIDED_AT = "17:00";
 
-const LAST_WEEK_SUBMITTED: WorkerKey[] = ["maria", "jonas", "piotr", "lena", "kamil", "stefan"];
+const LAST_WEEK_SUBMITTED: WorkerKey[] = [
+  "maria",
+  "jonas",
+  "piotr",
+  "lena",
+  "kamil",
+  "stefan",
+  "sophie",
+];
 const LAST_WEEK_APPROVED: WorkerKey[] = ["lena"];
 const LAST_WEEK_REJECTION = {
   worker: "kamil",
   comment: "Thursday has no project booked. Please add the site you worked on.",
+} as const;
+
+const OVERTIME_CORRECTION = {
+  worker: "stefan",
+  minutes: 90,
+  reason: "Saturday on site in October",
+  mondayBookedAt: "09:00",
 } as const;
 
 type SeedClock = Clock & { moveTo(instant: Temporal.Instant): void };
@@ -556,6 +590,16 @@ function forgottenClockOutFixStep(seed: Seed, week: IsoWeek): SeedStep {
   };
 }
 
+function overtimeCorrectionStep(seed: Seed, week: IsoWeek): SeedStep {
+  const ownerId = lookup(seed.workers, OVERTIME_CORRECTION.worker).id;
+  const { minutes, reason } = OVERTIME_CORRECTION;
+  return {
+    at: instantAtLocalTime(dateInWeek(week, MONDAY), OVERTIME_CORRECTION.mondayBookedAt),
+    run: () =>
+      bookOvertimeCorrection(seed.db, seed.clock, seed.admin, ownerId, { minutes, reason }),
+  };
+}
+
 function twoWeeksAgoSteps(seed: Seed): SeedStep[] {
   const week = seed.timeline.twoWeeksAgo;
   return [
@@ -570,6 +614,7 @@ function lastWeekSteps(seed: Seed): SeedStep[] {
   return [
     ...recordingSteps(seed, weekDates(week), LAST_WEEK_CHANGES),
     forgottenClockOutFixStep(seed, week),
+    overtimeCorrectionStep(seed, week),
     ...LAST_WEEK_SUBMITTED.map((key) => submitStep(seed, key, week)),
     ...LAST_WEEK_APPROVED.map((key) => approveStep(seed, key, week)),
     rejectStep(seed, LAST_WEEK_REJECTION.worker, week, LAST_WEEK_REJECTION.comment),
