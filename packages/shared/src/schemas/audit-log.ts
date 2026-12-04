@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { projectSchema } from "./projects";
 import { auditRecordSchema } from "./timesheets";
 
 const AUDIT_LOG_DEFAULT_LIMIT = 50;
@@ -17,7 +18,12 @@ export const auditLogRecordSchema = auditRecordSchema.extend({
 
 export type AuditLogRecord = z.infer<typeof auditLogRecordSchema>;
 
-export const auditLogResponseSchema = z.array(auditLogRecordSchema);
+export const auditLogResponseSchema = z.object({
+  records: z.array(auditLogRecordSchema),
+  projects: z.array(projectSchema),
+});
+
+export type AuditLogResponse = z.infer<typeof auditLogResponseSchema>;
 
 export const userHistoryParamsSchema = z.object({ userId: z.uuid() });
 

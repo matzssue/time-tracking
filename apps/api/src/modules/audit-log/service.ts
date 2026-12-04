@@ -1,12 +1,13 @@
 import {
   TIME_DATA_ACTIONS,
   type AuditLogQuery,
-  type AuditLogRecord,
+  type AuditLogResponse,
   type AuditRecord,
   type User,
 } from "@time-tracking/shared";
 import { and, desc, eq, inArray, lt, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
+import { loadProjectsByIds, projectIdsOfAuditRecords } from "../../audit/audit-projects";
 import { auditRecordColumns, auditRecordView } from "../../audit/audit-record-view";
 import { ensureAllowed } from "../../authorization/ensure-allowed";
 import { canReadFullAuditLog } from "../../authorization/policies";
@@ -25,20 +26,27 @@ export async function listAuditLog(
   db: Database,
   actor: User,
   query: AuditLogQuery,
-): Promise<AuditLogRecord[]> {
+): Promise<AuditLogResponse> {
   ensureAllowed(canReadFullAuditLog(actor));
-  const rows = await db
-    .select({ ...auditRecordColumns, subjectId: subjects.id, subjectName: subjects.name })
-    .from(auditLog)
-    .innerJoin(users, eq(users.id, auditLog.actorId))
-    .innerJoin(subjects, eq(subjects.id, auditLog.subjectUserId))
-    .where(olderThan(query))
-    .orderBy(desc(auditLog.id))
-    .limit(query.limit);
-  return rows.map((row) => ({
-    ...auditRecordView(row),
-    subject: { id: row.subjectId, name: row.subjectName },
-  }));
+  return db.transaction(
+    async (tx) => {
+      const rows = await tx
+        .select({ ...auditRecordColumns, subjectId: subjects.id, subjectName: subjects.name })
+        .from(auditLog)
+        .innerJoin(users, eq(users.id, auditLog.actorId))
+        .innerJoin(subjects, eq(subjects.id, auditLog.subjectUserId))
+        .where(olderThan(query))
+        .orderBy(desc(auditLog.id))
+        .limit(query.limit);
+      const records = rows.map((row) => ({
+        ...auditRecordView(row),
+        subject: { id: row.subjectId, name: row.subjectName },
+      }));
+      const projects = await loadProjectsByIds(tx, projectIdsOfAuditRecords(records));
+      return { records, projects };
+    },
+    { isolationLevel: "repeatable read", accessMode: "read only" },
+  );
 }
 
 // R-4.8.15: the history covers work days, breaks and entries, not week decisions or corrections.

@@ -31,6 +31,7 @@ export {
   userHistoryResponseSchema,
   type AuditLogQuery,
   type AuditLogRecord,
+  type AuditLogResponse,
   type UserHistoryParams,
 } from "./schemas/audit-log";
 export { approvedHoursQuerySchema, type ApprovedHoursQuery } from "./schemas/exports";

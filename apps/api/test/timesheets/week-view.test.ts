@@ -223,6 +223,24 @@ describe("GET /api/timesheets/:userId/:isoYear/:isoWeek", () => {
     expect(week.projects).toEqual([{ id: projectId, name: "Harbour Bridge" }]);
   });
 
+  it("R-4.8.2 names a project that only a manual change of the week refers to", async () => {
+    const kita = await createProject(db, { name: "Kita Sonnenschein" });
+    await insertAudit(db, {
+      occurredAt: "2026-12-01T17:00+01:00",
+      actorId: team.anna.id,
+      action: "time_entry.deleted",
+      entityId: "33333333-3333-4333-8333-333333333333",
+      subjectUserId: team.anna.id,
+      week: W49,
+      oldValue: { projectId: kita.id },
+      reason: "Booked on the wrong day",
+    });
+
+    const week = await getWeek(team.maria.id, team.anna.id, W49);
+
+    expect(week.projects).toEqual([{ id: kita.id, name: "Kita Sonnenschein" }]);
+  });
+
   it("O-24 counts a night shift and its after-midnight entry on Sunday in 2026-W48", async () => {
     const { projectId } = await recordAnnasWeek49();
 
@@ -363,6 +381,7 @@ describe("GET /api/timesheets/:userId/:isoYear/:isoWeek", () => {
         actor: { id: team.anna.id, name: "Anna" },
         action: "work_day.created",
         entityId: monday.workDayId,
+        week: W49,
         oldValue: null,
         newValue: { clockedInAt: "2026-11-30T06:00:00.000Z" },
         reason: "Forgot to clock in",
@@ -373,6 +392,7 @@ describe("GET /api/timesheets/:userId/:isoYear/:isoWeek", () => {
         actor: { id: team.anna.id, name: "Anna" },
         action: "time_entry.updated",
         entityId: monday.projectEntryId,
+        week: W49,
         oldValue: { category: "meeting" },
         newValue: { category: "general" },
         reason: "Wrong category",

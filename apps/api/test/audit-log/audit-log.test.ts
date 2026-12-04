@@ -1,9 +1,9 @@
-import type { AuditLogRecord, AuditRecord } from "@time-tracking/shared";
+import type { AuditLogResponse, AuditRecord } from "@time-tracking/shared";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { auditLog } from "../../src/db/schema";
 import { createTestApp, login } from "../support/app";
 import { resetApiTest } from "../support/database";
-import { createTeam } from "../support/fixtures";
+import { createProject, createTeam } from "../support/fixtures";
 import { errorCodeOf, iso, sessionOf, W49, type Team } from "../timesheets/helpers";
 import { auditRecordsOf, insertAuditRecord } from "./helpers";
 
@@ -75,13 +75,14 @@ describe("GET /api/audit-log", () => {
     const response = await asOla.get("/api/audit-log");
 
     expect(response.statusCode).toBe(200);
-    expect(response.json<AuditLogRecord[]>()).toMatchObject([
+    expect(response.json<AuditLogResponse>().records).toMatchObject([
       {
         id: correctionId,
         occurredAt: iso("2026-12-03T10:00+01:00"),
         actor: { id: team.ola.id, name: "Ola" },
         action: "overtime.corrected",
         entityId: CORRECTION_ID,
+        week: null,
         oldValue: null,
         newValue: { minutes: 120 },
         reason: "Saturday on site in October",
@@ -92,6 +93,7 @@ describe("GET /api/audit-log", () => {
         actor: { id: team.piotr.id, name: "Piotr" },
         action: "time_entry.updated",
         entityId: ENTRY_ID,
+        week: W49,
         oldValue: { category: "meeting" },
         newValue: { category: "general" },
         reason: "Wrong category",
@@ -119,8 +121,29 @@ describe("GET /api/audit-log", () => {
 
     const response = await asOla.get("/api/audit-log");
 
-    expect(response.json<AuditLogRecord[]>()).toMatchObject([
+    expect(response.json<AuditLogResponse>().records).toMatchObject([
       { actor: { id: team.ola.id, name: "Ola" }, subject: { id: team.anna.id, name: "Anna" } },
+    ]);
+  });
+
+  it("R-4.8.2 names the projects the records of the page refer to", async () => {
+    const kita = await createProject(db, { name: "Kita Sonnenschein" });
+    await insertAuditRecord(db, {
+      occurredAt: "2026-12-02T17:00+01:00",
+      actorId: team.anna.id,
+      action: "time_entry.deleted",
+      entityId: ENTRY_ID,
+      subjectUserId: team.anna.id,
+      week: W49,
+      oldValue: { projectId: kita.id },
+      reason: "Booked on the wrong day",
+    });
+    const asOla = await sessionOf(app, team.ola.id);
+
+    const response = await asOla.get("/api/audit-log");
+
+    expect(response.json<AuditLogResponse>().projects).toEqual([
+      { id: kita.id, name: "Kita Sonnenschein" },
     ]);
   });
 
@@ -135,8 +158,14 @@ describe("GET /api/audit-log", () => {
     const firstPage = await asOla.get("/api/audit-log?limit=2");
     const nextPage = await asOla.get(`/api/audit-log?before=${String(fourth)}&limit=2`);
 
-    expect(firstPage.json<AuditLogRecord[]>().map((record) => record.id)).toEqual([fifth, fourth]);
-    expect(nextPage.json<AuditLogRecord[]>().map((record) => record.id)).toEqual([third, second]);
+    expect(firstPage.json<AuditLogResponse>().records.map((record) => record.id)).toEqual([
+      fifth,
+      fourth,
+    ]);
+    expect(nextPage.json<AuditLogResponse>().records.map((record) => record.id)).toEqual([
+      third,
+      second,
+    ]);
   });
 
   it("R-4.8.14 answers 400 VALIDATION_FAILED for a limit that is not a number", async () => {
@@ -248,6 +277,7 @@ describe("GET /api/users/:userId/history", () => {
         actor: anna,
         action: "time_entry.updated",
         entityId: ENTRY_ID,
+        week: W49,
         oldValue: { category: "meeting" },
         newValue: { category: "general" },
         reason: "Wrong category",
@@ -258,6 +288,7 @@ describe("GET /api/users/:userId/history", () => {
         actor: anna,
         action: "break.created",
         entityId: BREAK_ID,
+        week: W49,
         oldValue: null,
         newValue: { startedAt: "2026-12-01T11:00:00.000Z", endedAt: "2026-12-01T11:30:00.000Z" },
         reason: "Forgot to start the break",
@@ -268,6 +299,7 @@ describe("GET /api/users/:userId/history", () => {
         actor: anna,
         action: "work_day.clocked_in",
         entityId: WORK_DAY_ID,
+        week: W49,
         oldValue: null,
         newValue: { clockedInAt: "2026-12-01T06:00:00.000Z" },
         reason: null,

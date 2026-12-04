@@ -76,6 +76,7 @@ type TimesheetWeek = {
   rejectionComment: string | null;
   days: WeekDay[];                 // always seven
   totalsByProject: { projectId: string | null; category: "general" | "meeting" | null; minutes: number }[];
+  projects: { id: string; name: string }[]; // every project the totals and the manual changes refer to
   unassignedMinutes: number;
   targetMinutes: number;           // the saved value once approved
   actualMinutes: number;           // net time of the week; the saved value once approved
@@ -88,6 +89,7 @@ type AuditRecord = {
   actor: { id: string; name: string };
   action: string;                  // for example "time_entry.updated"
   entityId: string;
+  week: { isoYear: number; isoWeek: number } | null; // null for overtime corrections
   oldValue: unknown;
   newValue: unknown;
   reason: string | null;
@@ -140,7 +142,7 @@ Errors: end not after start once cut to the minute, `INVALID_TIME_RANGE` 400; en
 
 | Method and path | Who | Result |
 | --- | --- | --- |
-| `GET /audit-log` | admin | `200` every record, newest first, paged with `?before=<id>&limit=` |
+| `GET /audit-log` | admin | `200` `{ records, projects }`: every record with its `subject` (the user it is about), newest first, paged with `?before=<id>&limit=`, and the projects these records refer to |
 | `GET /users/:userId/history` | owner, their manager, admin | `200` the records of the user's work days, breaks and entries, newest first, paged with `?before=<id>&limit=` |
 | `GET /exports/approved-hours.csv?month=YYYY-MM` | admin | `200` `text/csv`: employee, date, project or category, start, end, break, net. One row per entry and per Unassigned stretch, approved weeks only, Berlin times, `H:MM` |
 

@@ -45,6 +45,7 @@ export const auditRecordSchema = z.object({
   actor: z.object({ id: z.uuid(), name: z.string() }),
   action: z.string(),
   entityId: z.uuid(),
+  week: z.object({ isoYear: z.int(), isoWeek: z.int() }).nullable(),
   oldValue: z.unknown(),
   newValue: z.unknown(),
   reason: z.string().nullable(),
