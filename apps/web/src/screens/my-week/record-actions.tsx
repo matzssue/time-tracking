@@ -5,12 +5,13 @@ import { Button } from "../../components/button/button";
 import { BreakForm } from "./break-form";
 import { DeleteForm } from "./delete-form";
 import { EntryForm } from "./entry-form";
-import type { RecordRow, RowRecord } from "./record-rows";
+import type { RecordRow, RowRecord, WorkDayRecords } from "./record-rows";
 import { WorkDayForm, type DateRange } from "./work-day-form";
 import "./record-actions.scss";
 
 type RecordActionsProps = {
   row: RecordRow;
+  workDayRecords: WorkDayRecords;
   dateRange: DateRange;
   weekProjects: readonly Project[];
   onChanged: () => void;
@@ -48,6 +49,7 @@ function canDelete(record: RowRecord): boolean {
 
 export function RecordActions({
   row,
+  workDayRecords,
   dateRange,
   weekProjects,
   onChanged,
@@ -67,6 +69,7 @@ export function RecordActions({
             workDay={record.workDay}
             date={localDateOf(Temporal.Instant.from(record.workDay.clockedInAt)).toString()}
             dateRange={dateRange}
+            isDateLocked={record.hasBreaksOrEntries}
             onSaved={onChanged}
             onClose={closeForm}
           />
@@ -83,7 +86,7 @@ export function RecordActions({
       case "entry":
         return (
           <EntryForm
-            workDay={record.workDay}
+            workDayRecords={workDayRecords}
             entry={record.entry}
             weekProjects={weekProjects}
             onSaved={onChanged}
@@ -119,7 +122,7 @@ export function RecordActions({
       case "add-entry":
         return (
           <EntryForm
-            workDay={record.workDay}
+            workDayRecords={workDayRecords}
             entry={null}
             weekProjects={weekProjects}
             onSaved={onChanged}

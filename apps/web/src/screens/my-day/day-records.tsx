@@ -1,8 +1,9 @@
-import type { Temporal, TimesheetWeek } from "@time-tracking/shared";
+import { isoWeekOf, type Temporal, type TimesheetWeek } from "@time-tracking/shared";
 import type { ReactElement } from "react";
 import { ErrorPanel } from "../../components/error-panel/error-panel";
 import { Skeleton } from "../../components/skeleton/skeleton";
 import type { RemoteDataControls } from "../../hooks/use-remote-data";
+import { weekHash } from "../../navigation/route";
 import { WeekDay } from "../my-week/week-day";
 import "./day-records.scss";
 
@@ -12,6 +13,8 @@ type DayRecordsProps = {
 };
 
 export function DayRecords({ date, week }: DayRecordsProps): ReactElement {
+  const isWeekOpen = week.state.status === "success" && week.state.data.status === "open";
+
   function renderDay(): ReactElement | null {
     if (week.state.status === "loading") {
       return <Skeleton shapes={["block"]} />;
@@ -32,9 +35,14 @@ export function DayRecords({ date, week }: DayRecordsProps): ReactElement {
 
   return (
     <section className="day-records" aria-labelledby="day-records-title">
-      <h2 className="day-records__title" id="day-records-title">
-        Records
-      </h2>
+      <header className="day-records__header">
+        <h2 className="day-records__title" id="day-records-title">
+          Records
+        </h2>
+        <a className="day-records__week-link" href={weekHash(isoWeekOf(date))}>
+          {isWeekOpen ? "Edit in My week" : "Open in My week"}
+        </a>
+      </header>
       {renderDay()}
     </section>
   );

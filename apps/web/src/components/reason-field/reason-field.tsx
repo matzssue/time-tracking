@@ -12,7 +12,7 @@ export function ReasonField({ label, value, onChange, hint }: ReasonFieldProps):
   const controlId = useId();
 
   return (
-    <FormField label={label} controlId={controlId} hint={hint}>
+    <FormField label={`${label} (required)`} controlId={controlId} hint={hint}>
       <textarea
         id={controlId}
         className="form-field__control"

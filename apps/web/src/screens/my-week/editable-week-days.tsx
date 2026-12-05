@@ -37,9 +37,10 @@ export function EditableWeekDays({ timesheet, onChanged }: EditableWeekDaysProps
           key={day.date}
           day={day}
           projects={timesheet.projects}
-          renderRowActions={(row) => (
+          renderRowActions={(row, records) => (
             <RecordActions
               row={row}
+              workDayRecords={records}
               dateRange={dateRange}
               weekProjects={timesheet.projects}
               onChanged={onChanged}

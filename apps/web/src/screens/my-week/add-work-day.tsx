@@ -27,6 +27,7 @@ export function AddWorkDay({ date, dateRange, onChanged }: AddWorkDayProps): Rea
           workDay={null}
           date={date}
           dateRange={dateRange}
+          isDateLocked={false}
           onSaved={onChanged}
           onClose={() => {
             setIsOpen(false);

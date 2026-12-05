@@ -21,9 +21,16 @@
   border-radius: var(--radius);
 }
 
+.my-week-screen__days-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+}
+
 .my-week-screen__days-title {
   margin: 0;
-  padding: var(--space-3) var(--space-4);
   font-size: var(--font-size-md);
 }
 

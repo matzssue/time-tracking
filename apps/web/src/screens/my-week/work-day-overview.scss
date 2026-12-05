@@ -1,0 +1,42 @@
+.work-day-overview {
+  padding: var(--space-3);
+  background: var(--color-bg);
+  border-radius: var(--radius);
+  font-size: var(--font-size-sm);
+}
+
+.work-day-overview__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.work-day-overview__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work-day-overview__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  padding: var(--space-1) 0;
+}
+
+.work-day-overview__row--work-day {
+  font-weight: 600;
+}
+
+.work-day-overview__row--entry,
+.work-day-overview__row--break {
+  padding-left: var(--space-4);
+}
+
+.work-day-overview__row--break {
+  color: var(--color-text-muted);
+}
+
+.work-day-overview__time {
+  font-variant-numeric: tabular-nums;
+}

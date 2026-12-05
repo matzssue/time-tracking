@@ -1,16 +1,20 @@
-import type { Project, WeekDay as WeekDayData } from "@time-tracking/shared";
+import { Temporal, type Project, type WeekDay as WeekDayData } from "@time-tracking/shared";
 import { useId, type ReactElement, type ReactNode } from "react";
 import { dayText, durationText } from "../../copy/time-text";
-import { recordRowsOf, type RecordRow } from "./record-rows";
+import { dayElementId } from "./day-element-id";
+import { recordRowsOf, type RecordRow, type WorkDayRecords } from "./record-rows";
+import { UnassignedStretches } from "./unassigned-stretches";
 import "./week-day.scss";
 
 type WeekDayProps = {
   day: WeekDayData;
   projects: readonly Project[];
-  renderRowActions?: (row: RecordRow) => ReactNode;
+  renderRowActions?: (row: RecordRow, records: WorkDayRecords) => ReactNode;
   dayActions?: ReactNode;
 };
 
+// Each work day is its own row group. Its row is the group's heading, so its breaks and entries
+// read as part of it.
 export function WeekDay({
   day,
   projects,
@@ -18,11 +22,35 @@ export function WeekDay({
   dayActions,
 }: WeekDayProps): ReactElement {
   const headingId = useId();
-  const rows = day.workDays.flatMap((records) => recordRowsOf(records, projects));
   const hasRowActions = renderRowActions !== undefined;
+  const unassignedStretches = day.workDays.flatMap((records) => records.unassignedStretches);
+
+  function renderRow(row: RecordRow, records: WorkDayRecords): ReactElement {
+    return (
+      <tr key={row.key} className={`week-day__row week-day__row--${row.record.kind}`}>
+        {row.record.kind === "work-day" ? (
+          <th scope="rowgroup" className="week-day__label">
+            {row.label}
+          </th>
+        ) : (
+          <td className="week-day__label">{row.label}</td>
+        )}
+        <td className="week-day__time">{row.timeRange}</td>
+        <td className="week-day__duration">
+          {row.durationMinutes === null ? "running" : durationText(row.durationMinutes)}
+        </td>
+        {hasRowActions && <td className="week-day__actions">{renderRowActions(row, records)}</td>}
+      </tr>
+    );
+  }
 
   return (
-    <section className="week-day" aria-labelledby={headingId}>
+    <section
+      className="week-day"
+      id={dayElementId(day.date)}
+      tabIndex={-1}
+      aria-labelledby={headingId}
+    >
       <header className="week-day__header">
         <h3 className="week-day__date" id={headingId}>
           {dayText(day.date)}
@@ -32,7 +60,7 @@ export function WeekDay({
           <span className="week-day__target"> of {durationText(day.targetMinutes)}</span>
         </p>
       </header>
-      {rows.length === 0 ? (
+      {day.workDays.length === 0 ? (
         <p className="week-day__empty">No time recorded.</p>
       ) : (
         <table
@@ -60,20 +88,17 @@ export function WeekDay({
               )}
             </tr>
           </thead>
-          <tbody className="week-day__body">
-            {rows.map((row) => (
-              <tr key={row.key} className={`week-day__row week-day__row--${row.record.kind}`}>
-                <td className="week-day__label">{row.label}</td>
-                <td className="week-day__time">{row.timeRange}</td>
-                <td className="week-day__duration">
-                  {row.durationMinutes === null ? "running" : durationText(row.durationMinutes)}
-                </td>
-                {hasRowActions && <td className="week-day__actions">{renderRowActions(row)}</td>}
-              </tr>
-            ))}
-          </tbody>
+          {day.workDays.map((records) => (
+            <tbody key={records.workDay.id} className="week-day__body">
+              {recordRowsOf(records, projects).map((row) => renderRow(row, records))}
+            </tbody>
+          ))}
         </table>
       )}
+      <UnassignedStretches
+        listedDate={Temporal.PlainDate.from(day.date)}
+        stretches={unassignedStretches}
+      />
       {dayActions}
     </section>
   );

@@ -12,6 +12,7 @@ import { ManualChanges } from "./manual-changes";
 import { MyOvertime } from "./my-overtime";
 import { RejectionNotice } from "./rejection-notice";
 import { SubmitPanel } from "./submit-panel";
+import { TodayJump } from "./today-jump";
 import { WeekDay } from "./week-day";
 import { WeekHeader } from "./week-header";
 import { WeekTotals } from "./week-totals";
@@ -24,6 +25,10 @@ type MyWeekScreenProps = {
 
 function hasRecordedTime(timesheet: TimesheetWeek): boolean {
   return timesheet.days.some((day) => day.workDays.length > 0);
+}
+
+function showsDays(timesheet: TimesheetWeek): boolean {
+  return timesheet.status === "open" || hasRecordedTime(timesheet);
 }
 
 function hasRejectionToShow(timesheet: TimesheetWeek): boolean {
@@ -83,7 +88,7 @@ export function MyWeekScreen({ userId, week }: MyWeekScreenProps): ReactElement 
     if (timesheet.status === "open") {
       return <EditableWeekDays timesheet={timesheet} onChanged={timesheetData.refresh} />;
     }
-    if (!hasRecordedTime(timesheet)) {
+    if (!showsDays(timesheet)) {
       return (
         <p className="my-week-screen__empty">
           No time recorded this week. Clock in on My day to record your time.
@@ -110,9 +115,12 @@ export function MyWeekScreen({ userId, week }: MyWeekScreenProps): ReactElement 
           <RejectionNotice timesheet={timesheet} applyWeek={applyWeek} />
         )}
         <section className="my-week-screen__days" aria-labelledby="my-week-days-title">
-          <h2 className="my-week-screen__days-title" id="my-week-days-title">
-            Days
-          </h2>
+          <header className="my-week-screen__days-header">
+            <h2 className="my-week-screen__days-title" id="my-week-days-title">
+              Days
+            </h2>
+            {showsDays(timesheet) && <TodayJump week={timesheet} />}
+          </header>
           {renderDays()}
         </section>
         <WeekTotals timesheet={timesheet} />

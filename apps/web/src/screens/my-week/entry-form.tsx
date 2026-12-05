@@ -6,7 +6,6 @@ import {
   type EntryCategory,
   type Project,
   type TimeEntry,
-  type WorkDay,
 } from "@time-tracking/shared";
 import { useId, useState, type ReactElement } from "react";
 import { createTimeEntry, updateTimeEntry } from "../../api/manual-changes";
@@ -18,6 +17,7 @@ import { categoryLabels, entryLabel } from "../../copy/entry-label";
 import { useRemoteData } from "../../hooks/use-remote-data";
 import { ChangeDialog } from "./change-dialog";
 import { parseChangeRequest } from "./parse-change-request";
+import type { WorkDayRecords } from "./record-rows";
 import { reasonHint } from "./reason-hint";
 import { TimeField } from "./time-field";
 import {
@@ -27,10 +27,11 @@ import {
   workDayStartNote,
   type TimeInput,
 } from "./time-inputs";
+import { WorkDayOverview } from "./work-day-overview";
 import "./entry-form.scss";
 
 type EntryFormProps = {
-  workDay: WorkDay;
+  workDayRecords: WorkDayRecords;
   entry: TimeEntry | null;
   weekProjects: readonly Project[];
   onSaved: () => void;
@@ -64,7 +65,7 @@ function projectChoices(
 
 // A running entry has no Edit, so an entry being edited always has an end.
 export function EntryForm({
-  workDay,
+  workDayRecords,
   entry,
   weekProjects,
   onSaved,
@@ -78,7 +79,7 @@ export function EntryForm({
   const [reason, setReason] = useState("");
   const memberProjects = useRemoteData(fetchProjects);
   const selectId = useId();
-  const workDayStart = workDayStartOf(Temporal.Instant.from(workDay.clockedInAt));
+  const workDayStart = workDayStartOf(Temporal.Instant.from(workDayRecords.workDay.clockedInAt));
   const loadedProjects = memberProjects.state.status === "success" ? memberProjects.state.data : [];
   const start: TimeInput = { label: "Start", localTime: startTime, saved: savedStart };
   const end: TimeInput = { label: "End", localTime: endTime, saved: savedEnd };
@@ -102,6 +103,7 @@ export function EntryForm({
       onSaved={onSaved}
       onClose={onClose}
     >
+      <WorkDayOverview records={workDayRecords} projects={weekProjects} />
       <p className="change-dialog__note">{workDayStartNote(workDayStart)}</p>
       <div className="change-dialog__times">
         <TimeField

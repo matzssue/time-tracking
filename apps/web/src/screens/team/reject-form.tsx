@@ -31,7 +31,7 @@ export function RejectForm({ timesheet, applyWeek }: RejectFormProps): ReactElem
     <form className="week-decision__form" onSubmit={handleSubmit}>
       <ReasonField
         label="Comment for the employee"
-        hint="Required to reject. Say what to correct."
+        hint="Say what to correct."
         value={comment}
         onChange={setComment}
       />

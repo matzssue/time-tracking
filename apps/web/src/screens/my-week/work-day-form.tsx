@@ -21,6 +21,7 @@ type WorkDayFormProps = {
   workDay: WorkDay | null;
   date: string;
   dateRange: DateRange;
+  isDateLocked: boolean;
   onSaved: () => void;
   onClose: () => void;
 };
@@ -37,6 +38,7 @@ export function WorkDayForm({
   workDay,
   date,
   dateRange,
+  isDateLocked,
   onSaved,
   onClose,
 }: WorkDayFormProps): ReactElement {
@@ -77,12 +79,21 @@ export function WorkDayForm({
       onSaved={onSaved}
       onClose={onClose}
     >
-      <FormField label="Date" controlId={dateId} hint="A work day stays in its week.">
+      <FormField
+        label="Date"
+        controlId={dateId}
+        hint={
+          isDateLocked
+            ? "This work day has breaks or entries, so its date cannot change."
+            : "A work day stays in its week."
+        }
+      >
         <input
           id={dateId}
           className="form-field__control"
           type="date"
           required
+          disabled={isDateLocked}
           min={dateRange.min}
           max={dateRange.max}
           value={dateValue}

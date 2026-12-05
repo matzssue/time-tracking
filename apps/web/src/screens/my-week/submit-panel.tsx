@@ -1,12 +1,11 @@
 import { hasWeekStarted, type TimesheetWeek } from "@time-tracking/shared";
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import { submitWeek } from "../../api/timesheets";
-import { ActionError } from "../../components/action-error/action-error";
 import { Button } from "../../components/button/button";
 import { dateTimeText } from "../../copy/time-text";
-import { useAction } from "../../hooks/use-action";
 import { useCurrentMinute } from "../../hooks/use-current-minute";
 import type { ApplyWeek } from "./apply-week";
+import { ChangeDialog } from "./change-dialog";
 import "./submit-panel.scss";
 
 type SubmitPanelProps = {
@@ -25,11 +24,15 @@ function decisionText(timesheet: TimesheetWeek): string {
 }
 
 export function SubmitPanel({ timesheet, applyWeek }: SubmitPanelProps): ReactElement | null {
-  const submitAction = useAction();
+  const [isConfirming, setIsConfirming] = useState(false);
   const now = useCurrentMinute();
 
-  function handleSubmit(): void {
-    submitAction.run(() => applyWeek(() => submitWeek(timesheet.userId, timesheet)));
+  function closeConfirmation(): void {
+    setIsConfirming(false);
+  }
+
+  function submit(): Promise<void> {
+    return applyWeek(() => submitWeek(timesheet.userId, timesheet));
   }
 
   if (timesheet.status === "rejected") {
@@ -53,12 +56,26 @@ export function SubmitPanel({ timesheet, applyWeek }: SubmitPanelProps): ReactEl
       <Button
         variant="primary"
         isFullWidth
-        onClick={handleSubmit}
-        disabled={submitAction.isPending}
+        onClick={() => {
+          setIsConfirming(true);
+        }}
       >
         Submit week
       </Button>
-      <ActionError error={submitAction.error} />
+      {isConfirming && (
+        <ChangeDialog
+          title="Submit this week?"
+          submitLabel="Submit week"
+          save={submit}
+          onSaved={closeConfirmation}
+          onClose={closeConfirmation}
+        >
+          <p className="change-dialog__text">
+            The week is locked until it is decided. It comes back to you if it is rejected, or if an
+            admin reopens it after approval.
+          </p>
+        </ChangeDialog>
+      )}
     </section>
   );
 }

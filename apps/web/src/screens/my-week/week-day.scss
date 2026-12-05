@@ -2,7 +2,7 @@
 
 .week-day {
   padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--color-border);
+  border-top: var(--space-1) solid var(--color-border);
 }
 
 .week-day__header {
@@ -112,11 +112,43 @@
   color: var(--color-text-muted);
 }
 
+// The work day row heads its group on a tinted bar. Its breaks and entries are indented under it.
+.week-day__row--work-day {
+  padding-right: var(--space-2);
+  padding-left: var(--space-2);
+  background: var(--color-bg);
+}
+
+.week-day__row--work-day > :last-child {
+  @include breakpoints.wide {
+    padding-right: var(--space-2);
+  }
+}
+
+.week-day__row--entry,
+.week-day__row--break {
+  padding-left: var(--space-5);
+}
+
 .week-day__label {
   font-weight: 600;
+  text-align: left;
 
   @include breakpoints.wide {
     padding: var(--space-1) var(--space-3) var(--space-1) 0;
+  }
+}
+
+.week-day__row--work-day .week-day__label {
+  @include breakpoints.wide {
+    padding-left: var(--space-2);
+  }
+}
+
+.week-day__row--entry .week-day__label,
+.week-day__row--break .week-day__label {
+  @include breakpoints.wide {
+    padding-left: var(--space-5);
   }
 }
 
