@@ -8,6 +8,7 @@ import {
   type IsoWeek,
   type ProjectTotal,
   type TimesheetWeek,
+  type UnassignedStretch,
   type WeekDay,
   type WorkModel,
 } from "@time-tracking/shared";
@@ -80,6 +81,23 @@ function isClockedInOn(item: WorkDayWithContents, date: Temporal.PlainDate): boo
   return dateOfWorkDay(item.workDay).equals(date);
 }
 
+function isoStringOf(instant: Temporal.Instant): string {
+  return instant.toString({ fractionalSecondDigits: 3 });
+}
+
+// O-3: an open work day counts up to now, so a stretch that ends now is still running.
+function unassignedStretchesOf(
+  item: WorkDayWithContents,
+  now: Temporal.Instant,
+): UnassignedStretch[] {
+  const isOpen = item.workDay.clockedOutAt === null;
+  return dayBreakdown([workDayTimes(item, now)]).unassignedSpans.map((span) => ({
+    startedAt: isoStringOf(span.start),
+    endedAt: isOpen && span.end.equals(now) ? null : isoStringOf(span.end),
+    minutes: span.minutes,
+  }));
+}
+
 function calculateWeekTimes(
   week: IsoWeek,
   workDaysOfWeek: WorkDayWithContents[],
@@ -107,6 +125,7 @@ function calculateWeekTimes(
         workDay: workDayView(item.workDay),
         breaks: item.breaks.map(breakView),
         entries: item.entries.map(timeEntryView),
+        unassignedStretches: unassignedStretchesOf(item, now),
       })),
       netMinutes: breakdown.netMinutes,
       targetMinutes: dayTargetMinutes,

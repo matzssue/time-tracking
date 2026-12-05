@@ -24,6 +24,16 @@ export const reopenWeekRequestSchema = z.object({
 
 export type ReopenWeekRequest = z.infer<typeof reopenWeekRequestSchema>;
 
+// O-3: a stretch of a work day that no entry covers. `endedAt` is null while it runs up to now
+// in an open work day, and `minutes` is its net time without the breaks inside it.
+export const unassignedStretchSchema = z.object({
+  startedAt: z.iso.datetime(),
+  endedAt: z.iso.datetime().nullable(),
+  minutes: z.int().positive(),
+});
+
+export type UnassignedStretch = z.infer<typeof unassignedStretchSchema>;
+
 export const weekDaySchema = z.object({
   date: z.iso.date(),
   workDays: z.array(
@@ -31,6 +41,7 @@ export const weekDaySchema = z.object({
       workDay: workDaySchema,
       breaks: z.array(breakSchema),
       entries: z.array(timeEntrySchema),
+      unassignedStretches: z.array(unassignedStretchSchema),
     }),
   ),
   netMinutes: z.int().nonnegative(),

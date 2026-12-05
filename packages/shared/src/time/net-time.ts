@@ -7,11 +7,13 @@ export type WorkDayTimes = {
   entries: readonly { key: string; span: TimeSpan }[];
 };
 
+export type UnassignedSpan = TimeSpan & { minutes: number };
+
 export type DayBreakdown = {
   netMinutes: number;
   minutesByKey: Record<string, number>;
   unassignedMinutes: number;
-  unassignedSpans: TimeSpan[];
+  unassignedSpans: UnassignedSpan[];
 };
 
 function earlier(first: Temporal.Instant, second: Temporal.Instant): Temporal.Instant {
@@ -61,7 +63,7 @@ export function dayBreakdown(workDays: readonly WorkDayTimes[]): DayBreakdown {
   let totalNetMinutes = 0;
   const minutesByKey = new Map<string, number>();
   let unassignedMinutes = 0;
-  const unassignedSpans: TimeSpan[] = [];
+  const unassignedSpans: UnassignedSpan[] = [];
 
   const workDaysInOrder = [...workDays].sort((first, second) =>
     Temporal.Instant.compare(first.span.start, second.span.start),
@@ -80,7 +82,7 @@ export function dayBreakdown(workDays: readonly WorkDayTimes[]): DayBreakdown {
       const gapMinutes = netMinutes(gap, workDay.breaks);
       if (gapMinutes > 0) {
         unassignedMinutes += gapMinutes;
-        unassignedSpans.push(gap);
+        unassignedSpans.push({ ...gap, minutes: gapMinutes });
       }
     }
   }

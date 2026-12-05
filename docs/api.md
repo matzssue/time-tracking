@@ -60,9 +60,19 @@ type Today = {
   netMinutes: number;             // net time of the open work day so far, 0 when clocked out
 };
 
+type UnassignedStretch = {
+  startedAt: string;
+  endedAt: string | null;          // null while it runs up to now in an open work day
+  minutes: number;                 // net, without the breaks inside it (O-3)
+};
 type WeekDay = {
   date: string;                    // YYYY-MM-DD, Monday to Sunday
-  workDays: { workDay: WorkDay; breaks: Break[]; entries: TimeEntry[] }[];
+  workDays: {
+    workDay: WorkDay;
+    breaks: Break[];
+    entries: TimeEntry[];
+    unassignedStretches: UnassignedStretch[]; // stretches no entry covers, in time order
+  }[];
   netMinutes: number;              // work days that start on this date (O-24)
   targetMinutes: number;           // from the current work model, also in an approved week
 };
@@ -123,7 +133,7 @@ Errors: end not after start once cut to the minute, `INVALID_TIME_RANGE` 400; en
 
 | Method and path | Who | Body | Result |
 | --- | --- | --- | --- |
-| `GET /timesheets/:userId/:isoYear/:isoWeek` | owner, their manager, admin | | `200` status, rejection comment, days (work days, breaks, entries), totals per day and per project, Unassigned, target, actual, difference, manual changes with their reasons. `INVALID_WEEK` 400 |
+| `GET /timesheets/:userId/:isoYear/:isoWeek` | owner, their manager, admin | | `200` status, rejection comment, days (work days, breaks, entries, Unassigned stretches), totals per day and per project, Unassigned, target, actual, difference, manual changes with their reasons. `INVALID_WEEK` 400 |
 | `POST .../submit` | owner | | `200`. `INVALID_WEEK` 400, `WEEK_IN_FUTURE` 400, `WORK_DAY_OPEN` 409, `INVALID_STATUS` 409 |
 | `POST .../approve` | owner's manager, admin | | `200`, saves target and actual minutes. Own week 403, `INVALID_WEEK` 400, `INVALID_STATUS` 409 |
 | `POST .../reject` | owner's manager, admin | `{ comment }` | `200`. Own week 403, `INVALID_WEEK` 400, `INVALID_STATUS` 409 |

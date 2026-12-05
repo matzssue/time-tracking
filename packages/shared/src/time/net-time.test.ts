@@ -145,6 +145,7 @@ describe("dayBreakdown", () => {
     expect(breakdown.minutesByKey).toEqual({ Bridge: 240 });
     expect(breakdown.unassignedMinutes).toBe(210);
     expect(spansText(breakdown.unassignedSpans)).toEqual(spansText([onDay(day, "11:00", "15:00")]));
+    expect(breakdown.unassignedSpans.map((gap) => gap.minutes)).toEqual([210]);
   });
 
   it("O-3 a work day without entries is Unassigned as a whole", () => {

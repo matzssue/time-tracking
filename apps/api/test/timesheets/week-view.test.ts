@@ -150,7 +150,7 @@ describe("GET /api/timesheets/:userId/:isoYear/:isoWeek", () => {
     expect(await db.$count(timesheets)).toBe(0);
   });
 
-  it("R-4.5.2 O-18 O-24 shows per-day totals, two work days on one date, and leaves the night shift on Sunday of the week before", async () => {
+  it("R-4.5.2 O-18 O-24 O-3 shows per-day totals, two work days on one date with their Unassigned stretches, and leaves the night shift on Sunday of the week before", async () => {
     const { monday } = await recordAnnasWeek49();
 
     const week = await getWeek(team.anna.id, team.anna.id, W49);
@@ -186,6 +186,18 @@ describe("GET /api/timesheets/:userId/:isoYear/:isoWeek", () => {
             projectId: null,
             category: "general",
           }),
+        ],
+        unassignedStretches: [
+          {
+            startedAt: iso("2026-11-30T07:00+01:00"),
+            endedAt: iso("2026-11-30T08:00+01:00"),
+            minutes: 60,
+          },
+          {
+            startedAt: iso("2026-11-30T15:00+01:00"),
+            endedAt: iso("2026-11-30T16:00+01:00"),
+            minutes: 60,
+          },
         ],
       },
     ]);
@@ -258,6 +270,25 @@ describe("GET /api/timesheets/:userId/:isoYear/:isoWeek", () => {
     const week = await getWeek(team.anna.id, team.anna.id, W49);
 
     expect(week).toMatchObject({ actualMinutes: 120, differenceMinutes: -2280 });
+  });
+
+  it("O-3 shows the Unassigned stretch of an open work day as running up to now", async () => {
+    await giveAnnaFullTime();
+    const workDay = await insertWorkDay(db, team.anna.id, "2026-12-02T07:00+01:00", null);
+    await insertEntry(
+      db,
+      workDay,
+      { category: "general" },
+      "2026-12-02T07:00+01:00",
+      "2026-12-02T08:00+01:00",
+    );
+
+    const week = await getWeek(team.anna.id, team.anna.id, W49);
+
+    expect(week.days[2]?.workDays[0]?.unassignedStretches).toEqual([
+      { startedAt: iso("2026-12-02T08:00+01:00"), endedAt: null, minutes: 60 },
+    ]);
+    expect(week.unassignedMinutes).toBe(60);
   });
 
   it("R-4.5.6 R-4.5.8 O-11 takes each day's target from the work model valid on that day, and 0 before the first model", async () => {

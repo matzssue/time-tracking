@@ -96,6 +96,7 @@ export {
   submittedWeeksQuerySchema,
   submittedWeeksResponseSchema,
   timesheetWeekSchema,
+  unassignedStretchSchema,
   weekDaySchema,
   weekParamsSchema,
   type AuditRecord,
@@ -104,6 +105,7 @@ export {
   type ReopenWeekRequest,
   type SubmittedWeek,
   type TimesheetWeek,
+  type UnassignedStretch,
   type WeekDay,
   type WeekParams,
 } from "./schemas/timesheets";
