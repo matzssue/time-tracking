@@ -151,7 +151,6 @@ export function RecordActions({
           )}
           {canChange && canDelete(record) && (
             <Button
-              variant="danger"
               onClick={() => {
                 setOpenForm("delete");
               }}

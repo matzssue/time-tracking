@@ -114,6 +114,8 @@ export function MyWeekScreen({ userId, week }: MyWeekScreenProps): ReactElement 
         {hasRejectionToShow(timesheet) && (
           <RejectionNotice timesheet={timesheet} applyWeek={applyWeek} />
         )}
+        <WeekTotals timesheet={timesheet} />
+        <SubmitPanel timesheet={timesheet} applyWeek={applyWeek} />
         <section className="my-week-screen__days" aria-labelledby="my-week-days-title">
           <header className="my-week-screen__days-header">
             <h2 className="my-week-screen__days-title" id="my-week-days-title">
@@ -123,9 +125,7 @@ export function MyWeekScreen({ userId, week }: MyWeekScreenProps): ReactElement 
           </header>
           {renderDays()}
         </section>
-        <WeekTotals timesheet={timesheet} />
         <ManualChanges changes={timesheet.manualChanges} projects={timesheet.projects} />
-        <SubmitPanel timesheet={timesheet} applyWeek={applyWeek} />
       </div>
       <MyOvertime userId={userId} />
       <EntryHistory userId={userId} revision={timesheet.manualChanges.length} />
