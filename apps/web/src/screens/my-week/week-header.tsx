@@ -1,8 +1,15 @@
-import { addIsoWeeks, type IsoWeek, type TimesheetStatus } from "@time-tracking/shared";
+import {
+  addIsoWeeks,
+  isoWeekOf,
+  localDateOf,
+  type IsoWeek,
+  type TimesheetStatus,
+} from "@time-tracking/shared";
 import type { ReactElement } from "react";
 import { buttonClassName } from "../../components/button/button";
 import { StatusBadge } from "../../components/status-badge/status-badge";
 import { weekDatesText, weekTitleText } from "../../copy/week-text";
+import { useCurrentMinute } from "../../hooks/use-current-minute";
 import { weekHash } from "../../navigation/route";
 import "./week-header.scss";
 
@@ -23,6 +30,10 @@ export function WeekHeader({
   personName,
   backLink,
 }: WeekHeaderProps): ReactElement {
+  const currentWeek = isoWeekOf(localDateOf(useCurrentMinute()));
+  const isCurrentWeek =
+    currentWeek.isoYear === week.isoYear && currentWeek.isoWeek === week.isoWeek;
+
   return (
     <header className="week-header">
       {backLink !== undefined && (
@@ -54,6 +65,14 @@ export function WeekHeader({
         <a className={buttonClassName("secondary")} href={weekHref(addIsoWeeks(week, 1))}>
           Next week
         </a>
+        {!isCurrentWeek && (
+          <a
+            className={`${buttonClassName("secondary")} week-header__this-week`}
+            href={weekHref(currentWeek)}
+          >
+            This week
+          </a>
+        )}
       </nav>
     </header>
   );
